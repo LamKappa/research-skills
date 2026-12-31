@@ -1,0 +1,40 @@
+[project]
+name = "My research project"
+goal_ref = "GOAL.md"
+
+[[agents]]
+id = "researcher"
+role = "Develop methods and explain their applicable assumptions."
+goal_ref = "goals/researcher.md"
+
+[[agents]]
+id = "analyst"
+role = "Independently verify general claims and identify missing cases."
+goal_ref = "goals/analyst.md"
+
+[[agents]]
+id = "builder"
+role = "Develop and maintain shared artifacts; answer necessary definition questions."
+goal_ref = "goals/builder.md"
+
+[modules]
+notes = true
+requests = true
+focus = true
+routing = true
+knowledge = true
+hot = true
+gate = false
+
+[hot]
+maintainer = "user"
+
+[hooks]
+enabled = true
+
+[policy]
+fanout = 2
+batch_items = 3
+batch_chars = 1200
+epoch_chars = 6000
+check_interval_seconds = 15

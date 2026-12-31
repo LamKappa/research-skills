@@ -1,0 +1,11 @@
+{
+  "id": "meeting-01",
+  "topic": "meetings",
+  "kind": "counterexample",
+  "title": "每对都有空，三人却约不到一起",
+  "claim": "任意三个有限集合两两相交，无法保证它们的共同交集非空。",
+  "conditions": "允许可用时间不连续。",
+  "limits": "这个例子没有排除连续闭区间上的构造。",
+  "next": "检查最晚的左端点是否属于全部闭区间。",
+  "evidence": ["days.txt"]
+}

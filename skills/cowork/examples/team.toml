@@ -1,0 +1,22 @@
+[project]
+name = "Evidence review"
+goal_ref = "GOAL.md"
+
+[[agents]]
+id = "reader"
+role = "Locate the original claim and record the scope of the source."
+
+[[agents]]
+id = "author"
+role = "Develop the argument and keep the draft up to date."
+
+[[agents]]
+id = "checker"
+role = "Look for missing cases and test boundary examples."
+
+[[agents]]
+id = "editor"
+role = "Check notation, references and version consistency."
+
+[hot]
+maintainer = "user"

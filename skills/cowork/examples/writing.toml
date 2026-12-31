@@ -1,0 +1,18 @@
+[project]
+name="Document collaboration — new project"
+goal_ref="GOAL.md"
+[[agents]]
+id="author"
+role="撰写正文并维护文档结构"
+[[agents]]
+id="reviewer"
+role="独立检查论证和表达的一致性"
+[[agents]]
+id="fact-checker"
+role="核对引用与事实证据"
+[modules]
+knowledge=false
+hot=false
+gate=false
+[policy]
+fanout=2

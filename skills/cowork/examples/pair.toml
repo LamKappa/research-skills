@@ -1,0 +1,20 @@
+[project]
+name = "Common meeting times"
+goal_ref = "GOAL.md"
+
+[[agents]]
+id = "author"
+role = "Write the argument and list its assumptions."
+
+[[agents]]
+id = "reviewer"
+role = "Check the quantifiers and look for a counterexample."
+
+[modules]
+gate = false
+
+[hot]
+maintainer = "user"
+
+[hooks]
+enabled = true

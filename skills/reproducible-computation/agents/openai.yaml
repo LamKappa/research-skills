@@ -1,0 +1,4 @@
+interface:
+  display_name: "可复算的数学计算"
+  short_description: "Run and verify resumable mathematical computations"
+  default_prompt: "用 $reproducible-computation 计算这个有限求和，并用不同方法复核。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub 研究检索"
+  short_description: "Find prior work and verify claims at a pinned commit"
+  default_prompt: "用 $github-search 从问题定义查找 GitHub 上的研究成果，列出原文位置和适用范围。"

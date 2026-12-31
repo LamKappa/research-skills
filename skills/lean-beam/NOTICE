@@ -1,0 +1,12 @@
+Lean Beam
+Copyright (c) 2026 Lean FRO LLC. All rights reserved.
+Author: Emilio J. Gallego Arias
+
+Adapted for Research Skills from https://github.com/leanprover/lean-beam
+under the Apache License, Version 2.0.
+
+The skill entry and interface are modified from the upstream plugin at
+8e06b4143ef3a8a4eee3a2ad3b01886bfd54d208. The compatibility notes are
+adapted from 375b6077d6ee2ddfdfbf0d129230bbb5bfc3daef. This edition adds
+project detection, local version checks, examples and standalone tests.
+It contains no Lean compiler, servers or compiled project artifacts.

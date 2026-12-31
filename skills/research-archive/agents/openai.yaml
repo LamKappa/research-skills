@@ -1,0 +1,4 @@
+interface:
+  display_name: "研究档案"
+  short_description: "Keep evidence, corrections and resumable research notes"
+  default_prompt: "用 $research-archive 从指定档案接续研究，先只读核对反例和更正。"

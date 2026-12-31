@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cowork · Codex 会话协作"
+  short_description: "Coordinate independent Codex sessions in one project"
+  default_prompt: "用 $cowork 查看当前项目有哪些待处理的协作请求，保持只读。"

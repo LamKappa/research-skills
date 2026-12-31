@@ -1,0 +1,8 @@
+A = {Mon, Tue}
+B = {Tue, Wed}
+C = {Mon, Wed}
+
+A & B = {Tue}
+B & C = {Wed}
+A & C = {Mon}
+A & B & C = {}

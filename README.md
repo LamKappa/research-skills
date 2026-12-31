@@ -1,22 +1,22 @@
 # Research Skills · 数学研究技能
 
-用智能体查找原始资料、检查证明思路、判断一个方法能否用在手头的问题上。
+[English guide](README.en.md)　·　[下载单项技能](https://github.com/LamKappa/research-skills/releases/latest)　·　[试一个例子](#试一个例子)　·　[按需安装](#按需安装)　·　[测试与打包](#测试与打包)　·　[许可](#许可)
 
-*Independent skills for mathematical research with coding agents. Each skill starts from a concrete question and makes the limits of the evidence explicit.*
+从查找原始资料到复算结果，七个技能可以单独使用。每个目录都有一份 `SKILL.md`、配套脚本和可公开的示例。先读一个例子就能判断它是否适合自己的项目。
 
-> **预览**　这里先展示一段使用示例。首批可安装的技能还在筛选中。
+| 我想做什么 | 选这个技能 | 可以直接这样问 |
+| --- | --- | --- |
+| 找到相关研究的原文 | [github-search](skills/github-search/SKILL.md) | 从问题定义出发查 GitHub。哪些原文真的覆盖了我的情形？ |
+| 看出证明卡在哪里 | [research-route-review](skills/research-route-review/SKILL.md) | 两个方案都需要哪条未证推导？什么反例能区分它们？ |
+| 查方法或把论证制成卡片 | [method-cards](skills/method-cards/SKILL.md) | 把这次反例整理成可检索的卡，先给我看草稿。 |
+| 接着上次的研究往下做 | [research-archive](skills/research-archive/SKILL.md) | 找回最近一次失败的尝试，看看后来有没有更正。 |
+| 算出结果并能复算 | [reproducible-computation](skills/reproducible-computation/SKILL.md) | 从已完成的分段继续，最后用独立公式复算。 |
+| 在 Lean 中试一个证明步骤 | [lean-beam](skills/lean-beam/SKILL.md) | 先匹配当前工具链，再试这个策略。文件本身改动了吗？ |
+| 协调同一项目的多个会话 | [cowork](skills/cowork/SKILL.md) | 哪些问题还在等答复？只查看状态，不加入会话。 |
 
-## 一个问题，三种问法
+## 试一个例子
 
 **三门课两两都能约到共同的时间，能保证三门课一起开会吗？**
-
-| 想做的事 | 可以这样问 | 回答里最值得看的部分 |
-| --- | --- | --- |
-| 查原始资料 | “检索集合族的两两相交与公共交点，区分任意集合和区间。” | 具体出处、命题原文的位置、适用对象 |
-| 检查证明 | “我的证明给每一对课选了一个时段。第一步推不下去的地方在哪里？” | 选出的时段能否相同，以及最小的失败例子 |
-| 借用方法 | “如果每门课的可选时间都是连续的一段，哪条性质能补上这一步？” | 新增条件、构造方法、去掉条件后会发生什么 |
-
-### 一段可手算的回答
 
 | 课程 | 周一 | 周二 | 周三 |
 | --- | :---: | :---: | :---: |
@@ -24,10 +24,63 @@
 | B | | ✓ | ✓ |
 | C | ✓ | | ✓ |
 
-A 和 B 能选周二，B 和 C 能选周三，A 和 C 能选周一。三对都有答案，却没有一列能让三门课同时参加。推导失效的地方是把每一对各自选出的时段当成了同一个时段。
+A 和 B 能选周二，B 和 C 能选周三，A 和 C 能选周一。没有一列三门课都有空。若可用时间都是同一时间轴上的非空闭区间，情况就变了。取三个左端点中最晚的一个，另外两个区间都必须延伸到这个时刻。C 恰好跳过了周二。
 
-如果每门课的可选时间都是同一条时间轴上的非空闭区间，取所有左端点中最晚的那个。其余区间都与这个区间相交，右端点就不会早于这个时刻。它们的左端点也不会更晚，所以这个时刻就是共同选择。上表中的 C 跳过了周二，恰好缺少这个条件。
+以下命令在仓库根目录运行，用自带的教学数据，不联网，也不用安装技能。
 
-## 如何阅读一个技能
+```sh
+python3 -B skills/method-cards/scripts/cards.py --demo --term '共同选择'
+python3 -B skills/research-route-review/scripts/check_route.py \
+  --project-root skills/research-route-review/examples --plan 'handoff.md#sets'
+```
 
-从技能目录里的 `SKILL.md` 看它适合回答什么问题，再用随附示例试一次。涉及外部检索时，区分搜索命中、查到原文和独立验证。涉及本地资料时，只使用指定的资料目录。每个技能都可以单独选用。
+第一条找出[三集合反例](skills/method-cards/examples/cards/pairwise.md)和[端点构造](skills/method-cards/examples/cards/common-time.md)。第二条解释为什么应停用原判据。将 `#sets` 改成 `#intervals`，可看[补上条件后的推导](skills/research-route-review/examples/evidence.md)。也可以用[离线检索样本](skills/github-search/references/search.md)复现查资料时最容易犯的错，把两行中不同模型的结论拼在一起。
+
+## 按需安装
+
+在[发行页](https://github.com/LamKappa/research-skills/releases)下载所需技能的 ZIP 和 `SHA256SUMS`。核对摘要后解压，保留完整目录。也可以克隆仓库后使用自带的安装工具。
+
+```sh
+git clone https://github.com/LamKappa/research-skills.git
+cd research-skills
+```
+
+使用 Python 3.11 或更高版本。脚本只用标准库。完整测试和文件锁功能面向 macOS、Linux。Lean 工具和真实的多会话接入各有额外前提。不了解某个脚本时先查看源码。
+
+在[支持项目技能的客户端](https://developers.openai.com/codex/skills/)中，可将选中的整个技能目录放在项目的 `.agents/skills/` 下。下面的安装工具默认只预览。把 `PROJECT` 设为已有目标项目，再从仓库根目录运行。
+
+```sh
+python3 -B tools/skills.py list
+python3 -B tools/skills.py install method-cards --project "$PROJECT"
+```
+
+检查输出中的 `destination`、`files` 和 `plan`。需要安装时，把 `PLAN` 换成刚刚核对的摘要。工具会拒绝覆盖同名目录。只复制选中的技能，保留用户已有配置。
+
+```sh
+python3 -B tools/skills.py install method-cards --project "$PROJECT" --apply PLAN
+```
+
+让客户端重新发现项目技能后，可用 `$method-cards` 指定调用。没有专用客户端也能直接运行各目录的 Python 示例。
+
+### 各技能需要什么
+
+- **方法卡与研究档案**　可从空目录开始。[方法卡](skills/method-cards/references/save.md)使用普通 Markdown，[研究档案](skills/research-archive/references/records.md)使用独立 SQLite 文件。两者不自动寻找私人笔记。
+- **检索、审查与计算**　在线检索使用 GitHub 的公开接口。路线审查读取指定目录内的交接和相关 Markdown。计算工具执行显式选定的可信程序，见[分段与恢复](skills/reproducible-computation/references/runner.md)。
+- **Lean Beam**　使用项目已有的工具链。[环境检测](skills/lean-beam/references/discovery.md)会检查版本和命令能力。已安装同名上游技能时，先比较差异，避免重复安装。
+- **Cowork**　可先在临时环境运行 `python3 -B skills/cowork/scripts/demo.py`。启用项目 Hooks、数据库和会话协作需要另按[新项目安装说明](skills/cowork/references/INSTALL.md)操作。演练不启动真实客户端。
+
+## 测试与打包
+
+```sh
+python3 -B tools/skills.py check
+python3 -B tools/skills.py test
+python3 -B tools/skills.py build --out dist
+```
+
+`check` 按[清单](catalog.json)检查文件、摘要和本地引用。`test` 在临时目录使用合成材料，GitHub 请求由测试替身提供。`build` 生成单技能 ZIP 和 `SHA256SUMS`。选择新的输出目录，可重复加 `--skill 名称` 只打包指定项。解压后每包只有一个技能目录，附完整许可。
+
+摘要可检查内容是否一致。请从可信来源取得仓库和清单。运行记录可能包含原始材料和本机信息，分享前请单独检查。
+
+## 许可
+
+自写部分可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE)。Cowork 及配套测试保留 MIT，Lean Beam 及配套测试保留 Apache-2.0。详见[来源与改动](THIRD_PARTY.md)。
