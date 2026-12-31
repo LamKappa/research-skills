@@ -1,6 +1,6 @@
 # Research Skills
 
-**Seven independent Codex skills for mathematical research.** Find a source, test an argument, save the evidence and pick up where you left off.
+**Eight independent Codex skills for mathematical research.** Find prior work, test an argument, preserve the evidence and write a paper that makes the result easy to check.
 
 [Download a skill](https://github.com/LamKappa/research-skills/releases/latest) · [Worked example](README.en.md) · [Installation](#install-one-skill) · [中文说明](README.zh-CN.md)
 
@@ -11,7 +11,8 @@
 | Reuse a technique | [method-cards](skills/method-cards/SKILL.md) | Searchable Markdown cards with hypotheses, examples and limits. Preview edits before saving |
 | Resume a line of research | [research-archive](skills/research-archive/SKILL.md) | A local record of attempts, counterexamples, corrections and the evidence behind them |
 | Reproduce a calculation | [reproducible-computation](skills/reproducible-computation/SKILL.md) | Resumable blocks, coverage checks and an optional independent calculation |
-| Try a Lean tactic | [lean-beam](skills/lean-beam/SKILL.md) | A guide matched to the project's installed compiler and Beam interface |
+| Start or replay a Lean certificate batch | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | A versioned receipt for the rules, audit material and allowed assumptions used by one batch |
+| Write a mathematical paper | [research-paper-writing](skills/research-paper-writing/SKILL.md) | Proof exposition, a TeX checker, a worked manuscript and an optional 27-item comparison rubric |
 | Coordinate Codex sessions | [cowork](skills/cowork/SKILL.md) | Local requests, replies and corrections that preserve each session's own goal |
 
 ## Try it offline
@@ -35,6 +36,20 @@ python3 -B skills/research-route-review/scripts/check_route.py \
 ```
 
 The first command finds a [counterexample](skills/method-cards/examples/cards/pairwise.md) and a [construction](skills/method-cards/examples/cards/common-time.md). The second shows why the general rule fails. Change `#sets` to `#intervals` to see exactly what the extra assumption buys you. The [walkthrough](README.en.md) shows how to save and retrieve the evidence.
+
+### Two more offline examples
+
+Inspect the rules for a synthetic certificate batch or check the [weighted scheduling manuscript](skills/research-paper-writing/examples/intervals.tex) and its claim map. These examples run without a Lean installation or TeX engine.
+
+```sh
+python3 -IB skills/lean-certificate-batch/scripts/batch.py start \
+  --rules-dir skills/lean-certificate-batch/examples/rules
+python3 -IB skills/research-paper-writing/scripts/papercheck.py \
+  --root skills/research-paper-writing --tex examples/intervals.tex \
+  --map examples/intervals.json --brief
+```
+
+The first prints the complete teaching policy. The second reports three claims and six labels. Neither command evaluates a mathematical proof.
 
 ## Install one skill
 
@@ -63,7 +78,8 @@ The Python helpers use the standard library. Use macOS or Linux for the full tes
 
 - **GitHub search** uses public endpoints for online queries. Its [sample catalog](skills/github-search/examples/catalog.md) works offline.
 - **Research notes and computations** use folders and files you select. Only run programs you trust. Keep working data outside shared source directories.
-- **Lean Beam** uses an existing toolchain. [Detection](skills/lean-beam/references/discovery.md) checks the project and available commands without installing another compiler.
+- **Lean certificate batches** use a [project-owned rules directory](skills/lean-certificate-batch/references/rules.md) or an explicitly chosen reader. Real batches require the project's own approved policy.
+- **Paper writing** can work directly with a draft. Its optional [source checks](skills/research-paper-writing/references/checks.md) and [review summaries](skills/research-paper-writing/references/panel.md) run locally on selected files.
 - **Cowork** has a [disposable demo](skills/cowork/scripts/demo.py). An `unverified_degraded` client status is expected during the demo. Copying the skill leaves project hooks and the coordination database untouched. [Project setup](skills/cowork/references/INSTALL.md) is a separate step.
 
 ## Test and package
@@ -78,4 +94,4 @@ The checks cover the [catalog](catalog.json), file digests, local links and offl
 
 ## License
 
-Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for original material. Cowork and its tests retain MIT. Lean Beam and its tests retain Apache-2.0. See [credits and changes](THIRD_PARTY.md).
+Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for original material. Cowork and its tests retain MIT. See [credits and changes](THIRD_PARTY.md).

@@ -1,0 +1,26 @@
+{
+  "schema": "certificate-rules/v1",
+  "active": "v2",
+  "versions": [
+    {
+      "version": "v1",
+      "sha256": "430a889735dfd6d5bd90f759f554133ff531f3cc3e70a6b3676f05366f1b6092",
+      "document": "v1.md",
+      "selector": "teaching-only",
+      "lean_commit": "no-compiler-in-demo",
+      "audit_sha256": "f382085914e9b4741615b707d423a8c01c7ab1cebce97d42f6954d830575efae",
+      "permitted_axioms": [],
+      "audit": "review.txt"
+    },
+    {
+      "version": "v2",
+      "sha256": "4a67915e7ecef9fc252e0b0ae953e1e3f446aae4ece3bb2bd6717900db09151e",
+      "document": "v2.md",
+      "selector": "teaching-only",
+      "lean_commit": "no-compiler-in-demo",
+      "audit_sha256": "f382085914e9b4741615b707d423a8c01c7ab1cebce97d42f6954d830575efae",
+      "permitted_axioms": [],
+      "audit": "review.txt"
+    }
+  ]
+}

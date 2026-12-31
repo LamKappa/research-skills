@@ -1,0 +1,252 @@
+{
+  "id": "algorithm-manuscript-1",
+  "groups": [
+    {
+      "id": "A",
+      "name": "Audience and contribution",
+      "weight": 15
+    },
+    {
+      "id": "B",
+      "name": "Specification and evidence",
+      "weight": 16
+    },
+    {
+      "id": "C",
+      "name": "Construction and implementation",
+      "weight": 17
+    },
+    {
+      "id": "D",
+      "name": "Mathematical argument",
+      "weight": 32
+    },
+    {
+      "id": "E",
+      "name": "Verification path",
+      "weight": 9
+    },
+    {
+      "id": "F",
+      "name": "Writing and presentation",
+      "weight": 11
+    }
+  ],
+  "items": [
+    {
+      "id": "A01",
+      "group": "A",
+      "weight": 3,
+      "name": "Abstract",
+      "test": "Can a reader state the task, benchmark and one decisive step from the abstract alone?"
+    },
+    {
+      "id": "A02",
+      "group": "A",
+      "weight": 3,
+      "name": "Significance",
+      "test": "Can a neighboring researcher identify a real benchmark, application or structural obstacle?"
+    },
+    {
+      "id": "A03",
+      "group": "A",
+      "weight": 4,
+      "name": "Key insight",
+      "test": "Without the new step, which precise inference is still missing?"
+    },
+    {
+      "id": "A04",
+      "group": "A",
+      "weight": 3,
+      "name": "Change since the previous version",
+      "test": "Which results, algorithms or assumptions carry over, and exactly what is stronger now?"
+    },
+    {
+      "id": "A05",
+      "group": "A",
+      "weight": 2,
+      "name": "Comparison with prior work",
+      "test": "Are different outputs, information models and parameter ranges compared on their own terms?"
+    },
+    {
+      "id": "B01",
+      "group": "B",
+      "weight": 4,
+      "name": "Domain",
+      "test": "Can a reader reconstruct the input, representation, feasible set, objective and exceptional cases?"
+    },
+    {
+      "id": "B02",
+      "group": "B",
+      "weight": 5,
+      "name": "Claims and quantifiers",
+      "test": "Does the quantifier order preserve the common witness, single run and probability guarantees?"
+    },
+    {
+      "id": "B03",
+      "group": "B",
+      "weight": 4,
+      "name": "Citations in use",
+      "test": "Can a reader locate the cited version and theorem, substitute the variables and verify each hypothesis?"
+    },
+    {
+      "id": "B04",
+      "group": "B",
+      "weight": 3,
+      "name": "Notation and units",
+      "test": "Can a reader trace a symbol from the appendix to its type, unit, scope and decision maker?"
+    },
+    {
+      "id": "C01",
+      "group": "C",
+      "weight": 5,
+      "name": "Executable steps",
+      "test": "Do the inputs determine the branches, enumeration, cutoffs, tie rules and stopping condition?"
+    },
+    {
+      "id": "C02",
+      "group": "C",
+      "weight": 4,
+      "name": "Available information",
+      "test": "Can each step be executed without seeing future inputs, a benchmark solution or analysis-only objects?"
+    },
+    {
+      "id": "C03",
+      "group": "C",
+      "weight": 4,
+      "name": "Output recovery",
+      "test": "Does decoding preserve feasibility, original identifiers, multiplicities and witnesses within the claimed cost?"
+    },
+    {
+      "id": "C04",
+      "group": "C",
+      "weight": 4,
+      "name": "Resource bounds",
+      "test": "Are word size, preprocessing, queries, peak storage, output and parameter choices charged consistently?"
+    },
+    {
+      "id": "D01",
+      "group": "D",
+      "weight": 4,
+      "name": "Proof structure",
+      "test": "Can the reader trace the result back to the central lemmas and order their dependencies?"
+    },
+    {
+      "id": "D02",
+      "group": "D",
+      "weight": 4,
+      "name": "Lemma application",
+      "test": "At the most distant use, do the hypotheses, parameters, shared witnesses and implication direction match?"
+    },
+    {
+      "id": "D03",
+      "group": "D",
+      "weight": 6,
+      "name": "Substantive step",
+      "test": "Can the crucial line be rederived from earlier results without changing the domain?"
+    },
+    {
+      "id": "D04",
+      "group": "D",
+      "weight": 5,
+      "name": "Composition and multiplicity",
+      "test": "What is charged or counted locally, and why does the total omit or duplicate nothing?"
+    },
+    {
+      "id": "D05",
+      "group": "D",
+      "weight": 5,
+      "name": "Final guarantee",
+      "test": "Does each change of benchmark go in the needed direction, all the way to the promised bound?"
+    },
+    {
+      "id": "D06",
+      "group": "D",
+      "weight": 4,
+      "name": "Boundary cases",
+      "test": "Are degenerate inputs, equality, empty sets and exceptional branches covered?"
+    },
+    {
+      "id": "D07",
+      "group": "D",
+      "weight": 4,
+      "name": "Validity throughout",
+      "test": "Can a reader verify initialization, preservation, termination, limiting arguments and accumulated error?"
+    },
+    {
+      "id": "E01",
+      "group": "E",
+      "weight": 4,
+      "name": "Exact reproduction",
+      "test": "Can a reader recompute one tight constraint and find the argument covering every case?"
+    },
+    {
+      "id": "E02",
+      "group": "E",
+      "weight": 3,
+      "name": "Self-contained scope",
+      "test": "Which claims can be reproduced from the text and which require outside artifacts or earlier work?"
+    },
+    {
+      "id": "E03",
+      "group": "E",
+      "weight": 2,
+      "name": "Navigation",
+      "test": "Can a reader follow a conclusion to its most distant support and back using the stated version and references?"
+    },
+    {
+      "id": "F01",
+      "group": "F",
+      "weight": 3,
+      "name": "Reading flow",
+      "test": "Where does a reader have to backtrack? Can one operation replace a chain of unexplained terms?"
+    },
+    {
+      "id": "F02",
+      "group": "F",
+      "weight": 2,
+      "name": "Figures or equivalent text",
+      "test": "Can the key relation, endpoints, orientation and failure case be reconstructed from the diagram or prose?"
+    },
+    {
+      "id": "F03",
+      "group": "F",
+      "weight": 3,
+      "name": "Layout and equations",
+      "test": "Do line breaks, page turns, legends and equation spacing preserve all conditions at reading size?"
+    },
+    {
+      "id": "F04",
+      "group": "F",
+      "weight": 3,
+      "name": "Precision of language",
+      "test": "Is the prose idiomatic, with unambiguous subjects, references, scope and qualifications?"
+    }
+  ],
+  "aggregation": {
+    "reviewer_count": 6,
+    "paper_count": 3,
+    "raw_scores": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "total_weight": 100,
+    "common_support": "intersection",
+    "min_weight": 90,
+    "required_items": [
+      "B02",
+      "C03",
+      "C04",
+      "D03",
+      "D05"
+    ],
+    "spread_review": 3,
+    "opposing_votes_review": 2,
+    "stable_item_margin": 0.5,
+    "stable_total_margin": 2,
+    "strict_votes_against_each": 4
+  }
+}

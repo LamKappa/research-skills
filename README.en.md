@@ -52,3 +52,28 @@ python3 -B "$ARCHIVE" --db "$WORK/notes.sqlite" restore meeting-01 --out "$WORK/
 ```
 
 Compare `days.txt` in the restored folder with the [original evidence](skills/research-archive/examples/days.txt). To keep an argument and its relative links usable later, include all referenced files in the record. The [archive guide](skills/research-archive/references/records.md) explains corrections, reviews and exchanging a single entry.
+
+## 5. State only what the evidence supports
+
+Try this request with [Research Paper Writing](skills/research-paper-writing/SKILL.md).
+
+> Rewrite “every pair has a witness, so a witness exists for the whole family.” State why this fails for arbitrary sets and supply the missing assumption under which the latest start works.
+
+A precise revision can be short. For arbitrary sets the common time can depend on the pair. For a finite nonempty family of pairwise intersecting nonempty closed bounded intervals, choose the largest left endpoint. Each interval starts at or before that point and intersects an interval starting there, so it ends at or after that point. Closedness gives the shared witness.
+
+## 6. Preserve a batch policy separately from a proof
+
+A formal development might check a finite table as one part of its argument. To see what a policy receipt can recover, use this synthetic exercise from the repository root. The receipt stays in a temporary folder.
+
+```sh
+BATCH="$PWD/skills/lean-certificate-batch/scripts/batch.py"
+RULES="$PWD/skills/lean-certificate-batch/examples/rules"
+DEMO="$(mktemp -d)"
+(
+  cd "$DEMO" || exit 1
+  python3 -IB "$BATCH" start --rules-dir "$RULES" --record receipt.json
+  python3 -IB "$BATCH" replay --rules-dir "$RULES" --record receipt.json
+)
+```
+
+Both commands should show the same policy. The [evidence checklist](skills/lean-certificate-batch/references/evidence.md) explains the additional argument needed to establish coverage and soundness. A writing-only request can refer to an existing receipt without starting any new batch.

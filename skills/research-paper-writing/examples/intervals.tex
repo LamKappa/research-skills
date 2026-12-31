@@ -1,0 +1,146 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,newpxtext,newpxmath,microtype}
+\usepackage[margin=28mm,headheight=15pt,headsep=15pt]{geometry}
+\usepackage{xcolor,tikz,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A prefix is enough},pdfauthor={Research Skills contributors}}
+\definecolor{ink}{HTML}{153F54}
+\definecolor{accent}{HTML}{00695F}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Weighted interval scheduling}
+\fancyhead[R]{\small\textsc{Writing exercise}}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{1.25em}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\small\textsc{An expository example in algorithm design}}\\[9pt]
+{\LARGE\bfseries\color{ink} A prefix is enough}\\[4pt]
+{\large Recovering an optimal interval schedule}
+\end{center}
+
+\noindent
+Choosing a job can rule out earlier jobs. Why can we describe all the
+remaining choices by one integer? Sort by finish time. Among earlier
+jobs, precisely a prefix can coexist with the chosen job. This observation
+gives both the value of an optimal schedule and a way to recover its jobs.
+
+\section{Which jobs can precede a choice?}\label{sec:model}
+The input is a list of $n$ jobs with their original positions as identifiers.
+Job $i$ occupies the half-open interval $[s_i,f_i)$ with $s_i<f_i$ and has
+integer weight $w_i$. Times are integers. Two jobs are compatible when
+their intervals are disjoint. We maximize the total weight of a pairwise
+compatible subset. The empty set is allowed.
+
+For a fixed integer $c\ge 1$, all input integers have magnitude at most
+$(n+2)^c$. We use a word RAM with a sufficiently large fixed multiple
+of $\log_2(n+2)$ bits per word and unit-cost comparison, addition,
+subtraction, halving with rounding down and indexed access.
+
+Sort the jobs by nondecreasing finish time, breaking ties by identifier.
+Use $i$ for the sorted position and keep the original identifier with the job.
+Let $p(i)$ be the largest $j<i$ with $f_j\le s_i$, or zero if there is none.
+We will see why a prefix suffices even with signed weights. The optimal
+value alone, however, does not tell us which identifiers to return.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.41cm,y=0.78cm,font=\small]
+  \node at (-0.6,6) {$i$};
+  \node at (7.85,6) {$w_i$};
+  \node at (8.95,6) {$p(i)$};
+  \node at (3.5,6) {\textsc{Occupied time}};
+  \draw[ink] (-1.1,5.56)--(9.5,5.56);
+  \foreach \t in {0,...,7}{
+    \draw[black!15] (\t,0.55)--(\t,5.5);
+    \node[below] at (\t,0.5) {\t};
+  }
+  \draw[black!55] (0,0.5)--(7,0.5);
+  \draw[dashed,ink] (2,3.16)--(2,4.84);
+  \draw[dashed,ink] (5,1.16)--(5,2.84);
+  \foreach \r/\id/\lo/\hi/\v/\pred/\col in {5/1/0/2/4/0/accent,4/2/1/4/6/0/black,3/3/2/5/5/1/accent,2/4/4/6/-1/2/black,1/5/5/7/3/3/accent}{
+    \node at (-0.6,\r) {\id};
+    \draw[\col,line width=1.45pt] (\lo,\r)--(\hi,\r);
+    \fill[\col] (\lo,\r) circle (2.6pt);
+    \draw[\col,fill=white] (\hi,\r) circle (2.6pt);
+    \node at (7.85,\r) {$\v$};
+    \node at (8.95,\r) {$\pred$};
+  }
+\end{tikzpicture}
+\caption{Rows are in finish order. A filled endpoint is included and an open
+one excluded. Jobs 1, 3 and 5 meet at the dashed guides without overlapping.
+Job 2 overlaps job 3, so $p(3)=1$.}
+\label{fig:choice}
+\end{figure}
+
+\begin{lemma}\label{lem:prefix}
+The earlier jobs compatible with job $i$ are exactly jobs $1,\ldots,p(i)$.
+\end{lemma}
+\begin{proof}
+If $j<i$, then $s_j<f_j\le f_i$. Thus $j$ cannot start after or at the
+end of $i$. Disjointness is equivalent to $f_j\le s_i$, and the sorted
+order makes this condition true on precisely the stated prefix.
+\end{proof}
+
+\newpage
+\section{Recovering the schedule}\label{sec:recovery}
+
+\begin{theorem}\label{thm:schedule}
+Under the assumptions in Section~\ref{sec:model}, one deterministic run
+returns the maximum weight and the original identifiers of one optimal
+schedule in $O(1+n\log(n+2))$ time and $O(n+1)$ words, including the output.
+\end{theorem}
+
+\begin{proof}
+Let $F(i)$ be the maximum weight among schedules drawn from the first
+$i$ jobs. Use the classical prefix recurrence for weighted interval
+scheduling~\cite[slides 7--10 and 17--18]{wayne}:
+\begin{equation}\label{eq:choice}
+ F(0)=0,\qquad
+ F(i)=\max\{F(i-1),\, w_i+F(p(i))\}\quad (1\le i\le n).
+\end{equation}
+The cited presentation takes positive weights. To see why the same
+recurrence works here, partition schedules by membership of $i$.
+
+A schedule omitting $i$ has weight at most $F(i-1)$, attained by an
+optimal schedule for that prefix. Removing $i$ from a schedule containing
+it leaves a schedule in the prefix of Lemma~\ref{lem:prefix}. Conversely,
+adding $i$ to any schedule in that prefix preserves compatibility.
+The best weight in the second class is therefore exactly $w_i+F(p(i))$.
+Neither direction uses the sign of $w_i$.
+
+Evaluate~\eqref{eq:choice} in increasing order. Store the winning choice,
+omitting $i$ on ties. To recover a schedule, start at $i=n$. After an
+omission move to $i-1$. After a selection emit the original identifier
+of $i$ and move to $p(i)$. Stop at zero. Each move decreases $i$.
+The emitted weight plus $F(i)$ remains $F(n)$, and every remaining
+candidate is compatible with all emitted jobs by repeated application of
+Lemma~\ref{lem:prefix}. At zero these two facts give the claimed schedule. Return its identifiers together with $F(n)$.
+
+Merge sorting and $n$ binary searches for the predecessors take
+$O(1+n\log(n+2))$ time. The table and recovery each take $O(n+1)$ time.
+Every candidate sum has magnitude at most $n(n+2)^c$, so one word suffices
+for fixed $c$ with the stated choice of width. The jobs, sort buffer,
+predecessors, values, choices and output occupy $O(n+1)$ words together.
+\end{proof}
+
+\paragraph{Checking the example.}
+For Figure~\ref{fig:choice}, the values starting with $F(0)$ are
+$0,4,6,9,9,12$. Suppose the identifiers in finish order are
+$4,1,5,2,3$. The last choice gives $3+F(3)=12$, whereas omitting job~5
+gives only $F(4)=9$. Recovery visits $5,3,1,0$ and emits the original
+identifiers $3,5,4$ in reverse finish order.
+With no jobs, the initial state is already zero. With only negative
+weights the same rule omits every job.
+
+\begin{thebibliography}{1}
+\bibitem{wayne}
+K. Wayne. \emph{Dynamic Programming I}, lecture slides, 2021.
+\href{https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/06DynamicProgrammingI.pdf}{Princeton University}.
+\end{thebibliography}
+\noindent{\small\itshape AI-written teaching example. No novelty
+or formal verification is claimed.}
+\end{document}

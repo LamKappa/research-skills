@@ -2,7 +2,7 @@
 
 [English](README.md)　·　[下载单项技能](https://github.com/LamKappa/research-skills/releases/latest)　·　[试一个例子](#试一个例子)　·　[按需安装](#按需安装)　·　[测试与打包](#测试与打包)　·　[许可](#许可)
 
-仓库默认使用英文。可以直接用中文调用技能，资料和回答也可以用中文。从查找原始资料到复算结果，七个技能可以单独使用。每个目录都有一份 `SKILL.md`、配套脚本和可公开的示例。先读一个例子就能判断它是否适合自己的项目。
+仓库默认使用英文。可以直接用中文调用技能，资料和回答也可以用中文。从查找原始资料到复算结果，八个技能可以单独使用。每个目录都有一份 `SKILL.md`、配套脚本和可公开的示例。先读一个例子就能判断它是否适合自己的项目。
 
 | 我想做什么 | 选这个技能 | 可以直接这样问 |
 | --- | --- | --- |
@@ -11,7 +11,8 @@
 | 查方法或把论证制成卡片 | [method-cards](skills/method-cards/SKILL.md) | 把这次反例整理成可检索的卡，先给我看草稿。 |
 | 接着上次的研究往下做 | [research-archive](skills/research-archive/SKILL.md) | 找回最近一次失败的尝试，看看后来有没有更正。 |
 | 算出结果并能复算 | [reproducible-computation](skills/reproducible-computation/SKILL.md) | 从已完成的分段继续，最后用独立公式复算。 |
-| 在 Lean 中试一个证明步骤 | [lean-beam](skills/lean-beam/SKILL.md) | 先匹配当前工具链，再试这个策略。文件本身改动了吗？ |
+| 为 Lean 计算证书绑定规范 | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | 读取本批完整规范，复验时检查原版本、审计材料和公理清单。 |
+| 把已有结果写成论文 | [research-paper-writing](skills/research-paper-writing/SKILL.md) | 改写这段证明，保留共同见证、量词和成本保证。 |
 | 协调同一项目的多个会话 | [cowork](skills/cowork/SKILL.md) | 哪些问题还在等答复？只查看状态，不加入会话。 |
 
 ## 试一个例子
@@ -35,6 +36,18 @@ python3 -B skills/research-route-review/scripts/check_route.py \
 ```
 
 第一条找出[三集合反例](skills/method-cards/examples/cards/pairwise.md)和[端点构造](skills/method-cards/examples/cards/common-time.md)。第二条解释为什么应停用原判据。将 `#sets` 改成 `#intervals`，可看[补上条件后的推导](skills/research-route-review/examples/evidence.md)。也可以用[离线检索样本](skills/github-search/references/search.md)复现查资料时最容易犯的错，把两行中不同模型的结论拼在一起。
+
+### 再试两个离线示例
+
+下面两条命令分别读取合成的证书规则、检查区间调度教学稿。无需安装 Lean 或 TeX。前者读取规则，后者检查结构和引用，两者都不判定证明成立。
+
+```sh
+python3 -IB skills/lean-certificate-batch/scripts/batch.py start \
+  --rules-dir skills/lean-certificate-batch/examples/rules
+python3 -IB skills/research-paper-writing/scripts/papercheck.py \
+  --root skills/research-paper-writing --tex examples/intervals.tex \
+  --map examples/intervals.json --brief
+```
 
 ## 按需安装
 
@@ -66,7 +79,8 @@ python3 -B tools/skills.py install method-cards --project "$PROJECT" --apply PLA
 
 - **方法卡与研究档案**　可从空目录开始。[方法卡](skills/method-cards/references/save.md)使用普通 Markdown，[研究档案](skills/research-archive/references/records.md)使用独立 SQLite 文件。两者不自动寻找私人笔记。
 - **检索、审查与计算**　在线检索使用 GitHub 的公开接口。路线审查读取指定目录内的交接和相关 Markdown。计算工具执行显式选定的可信程序，见[分段与恢复](skills/reproducible-computation/references/runner.md)。
-- **Lean Beam**　使用项目已有的工具链。[环境检测](skills/lean-beam/references/discovery.md)会检查版本和命令能力。已安装同名上游技能时，先比较差异，避免重复安装。
+- **Lean 计算证书批次**　使用[项目自己的规范目录](skills/lean-certificate-batch/references/rules.md)或显式指定的可信读取器。冻结批次按原版本复验。
+- **研究论文写作**　可直接处理已有稿件。另有[只读 TeX 检查](skills/research-paper-writing/references/checks.md)和[多稿评分复算](skills/research-paper-writing/references/panel.md)。
 - **Cowork**　可先在临时环境运行 `python3 -B skills/cowork/scripts/demo.py`。启用项目 Hooks、数据库和会话协作需要另按[新项目安装说明](skills/cowork/references/INSTALL.md)操作。演练不启动真实客户端。
 
 ## 测试与打包
@@ -83,4 +97,4 @@ python3 -B tools/skills.py build --out dist
 
 ## 许可
 
-自写部分可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE)。Cowork 及配套测试保留 MIT，Lean Beam 及配套测试保留 Apache-2.0。详见[来源与改动](THIRD_PARTY.md)。
+自写部分可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE)。Cowork 及配套测试保留 MIT。详见[来源与改动](THIRD_PARTY.md)。

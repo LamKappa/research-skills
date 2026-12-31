@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lean Certificate Batches"
+  short_description: "Pin and replay rules for Lean computation certificates"
+  default_prompt: "Use $lean-certificate-batch to recover the original rules for this recorded batch and report any mismatch."

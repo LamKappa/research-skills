@@ -62,18 +62,23 @@
       },
       "license": "MIT OR Apache-2.0"
     },
-    "lean-beam": {
+    "lean-certificate-batch": {
       "files": {
-        "LICENSE": "7ef159fd8db5a7a9e8051aac48997353f26d744e25f730a0594a806c126d2114",
-        "NOTICE": "fbd35c2ba3348c790fb59381ee77b035da11ddef0e55fb3ae3a59b9a12999ee9",
-        "SKILL.md": "98826cf39118449714294f049552c36d087c47a02435d34e7587835c79ec09bc",
-        "agents/openai.yaml": "3013cba34eb04592b0a7cadb77518163b69343dfbff7425a6c2b1269f6882b8b",
-        "examples/Probe.lean": "e7a32abc1bf26e46fb4ff52d2fd6f276891a8565952fb48eb1f536034d0decd6",
-        "references/compatibility.md": "57cc1aee13ecd9097739d78ed9ac2c63b39bfb10e78c97e279affddeeb3fbaf8",
-        "references/discovery.md": "d4797671cb313286c768315ddf4703fc849fc78e59947f9094e4c66f55302191",
-        "scripts/detect.py": "42988ea947b8534e92d72bab4cb93fc69e1e02cfd33bb786796797067fbe1286"
+        "LICENSE": "2d9b35f652ce02ace8a8fd577d093de1c3dec3425b3b1febcf6bb5e8b89c3af4",
+        "LICENSES/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSES/MIT.txt": "57cd654429ac98a2bbea7690ae50865923b79047bc20dae7c93403ecdbc34af8",
+        "SKILL.md": "80e43ed4d4771ac047d5f3fcf3f725e37dcf53dbaf9c6026c40a7272109d2396",
+        "agents/openai.yaml": "dcf1da9dfae015f917540edc3cc9e151ffd9f17f7076a04f338788eda484e072",
+        "examples/rules/index.json": "466e19d1025b0edeb4aefafe6bdc2293517a10c3bcaa3854bce2d7b678634474",
+        "examples/rules/review.txt": "f382085914e9b4741615b707d423a8c01c7ab1cebce97d42f6954d830575efae",
+        "examples/rules/v1.md": "430a889735dfd6d5bd90f759f554133ff531f3cc3e70a6b3676f05366f1b6092",
+        "examples/rules/v2.md": "4a67915e7ecef9fc252e0b0ae953e1e3f446aae4ece3bb2bd6717900db09151e",
+        "references/evidence.md": "b8c56607b3447b5fd8c7b83ece3e91deef5be4ad1c7d624631bd6c2107a352c2",
+        "references/reader.md": "3a8c51723ac2a412aa76f78be489faf738408d2666f6c65a96d7b9c9857b1d18",
+        "references/rules.md": "4ed89b767fbca4f6143d8864fe8364d50007081d6532f923dd86396d400caecd",
+        "scripts/batch.py": "560e2009db56cd1594b28fa695be8c8cae68c442730484a97ff74d2b808609c8"
       },
-      "license": "Apache-2.0"
+      "license": "MIT OR Apache-2.0"
     },
     "method-cards": {
       "files": {
@@ -118,6 +123,36 @@
       },
       "license": "MIT OR Apache-2.0"
     },
+    "research-paper-writing": {
+      "files": {
+        "LICENSE": "0681858bd9cbab18d5ec503cb5fd64d5aabdb77d7e876e058aa13a64c5c7a3b7",
+        "LICENSES/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSES/MIT.txt": "bf380044e3c9107a0b498645e377c65d55d0091595709c97a5563f050e97a748",
+        "SKILL.md": "9d01eab71fcec971fa6538295a3448f0045e5f902b89b375beae120b3c50b254",
+        "agents/openai.yaml": "fe4969296c7099072c904824249b9d849a711a119d675c3c34d7de720d12234e",
+        "assets/panel.json": "d89e44efab12d9e1621c2226b4b215a70337c7e0d9a75bf55ec5320504838188",
+        "assets/worksheet.md": "82b8015868391c1d2eb7e646e82f695dc8613bbca8bf1bb0f2d2a47392ffe4d6",
+        "examples/intervals.json": "37b47c6d4618b85caa00399791e5e90997e970f41e997e102f73fe6875ba4008",
+        "examples/intervals.tex": "9070a3536cf8c35b30b48715756d5156728c8a30f99033afd5c35d2c979e6566",
+        "references/algorithms.md": "4498281796c4606e9a1ce7196b02579ac54c0441dfdd8cca6dd13f076ca8416e",
+        "references/checks.md": "a88189d5aa7abfab58764a480efd49c3eaff434b673b9de73ba1debc07eebf3c",
+        "references/comparison.md": "d7401b64dfddd8095fee3f41e2e7ab553f5a96c46309ae36e38c5d30785f60cc",
+        "references/interfaces.md": "6fd6048d4e51c311cb9d6f69b8c85793e6adb3b56ce663098bb00960d741631b",
+        "references/manuscript.md": "f9740eefac6d3613632d4943864d8db324b769a1e870c43b9b22ca5dd61e5bfd",
+        "references/notation.md": "9f617c3bac0558ba120f981559a2de17d24bfbefd1c883eb42b7690b3033e276",
+        "references/opening.md": "3e410ca9806bf8f1f3d1447f4344e6497e5711bc692482cc9816a06191d1417a",
+        "references/panel.md": "fa9bb83313c03833a76547b785b3edbf16ebea31d2186e9db220c84856465767",
+        "references/production.md": "910774f78f5bf233e19cf70fd06afb5b3ad1fd4b4322cd681fd5222b84e6d2ba",
+        "references/readers.md": "1018e9fdb51cb9a31eb07a03edb3cbe5977b0638203590b56aac7383b9afeedc",
+        "references/revision.md": "eb05d8d2771f47bae16910f644b72dc1d6fff7a7d494cdc91e252525b7d2acf7",
+        "references/sources.md": "4ee2b27644968a198ad9dc535fcb2a5e929bc24971184ea05d480e4624f386fb",
+        "references/verification.md": "849d2206702682dde365ebdba6124f369724a49aecfa39ec079ae4b1e4d819d0",
+        "references/worked.md": "6dd736791f0efc7dea7461183e34eb3603fcf1e474bad130f4b1240309db8927",
+        "scripts/panel.py": "6de345d66b4b12f6e8328088d11aca88e47677dd0f8bb25f86d399660a0e926b",
+        "scripts/papercheck.py": "adcef6ec8194043dcb4ef84b457a38a2a2d225708c6257c29d91ed83d315d76d"
+      },
+      "license": "MIT OR Apache-2.0"
+    },
     "research-route-review": {
       "files": {
         "LICENSE": "8c608af667993aacead7295896bcf8f81b3cfa22112aece484bc12ffbb60159e",
@@ -132,5 +167,5 @@
       "license": "MIT OR Apache-2.0"
     }
   },
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

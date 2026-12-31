@@ -1,0 +1,5 @@
+Synthetic review checklist for the walkthrough
+1. Recover the intended set of positions from the problem statement.
+2. Check the encoding and the certificate's soundness argument independently.
+3. Compare the actual assumptions with the declared policy.
+This checklist is example text, not an executable verifier.

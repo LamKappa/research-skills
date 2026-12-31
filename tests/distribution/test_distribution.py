@@ -79,12 +79,12 @@ class Packaging(unittest.TestCase):
         with self.assertRaisesRegex(skills.Invalid, "unexpected"):
             skills.verify(tree)
         new.unlink()
-        file = tree / "skills/lean-beam/NOTICE"
+        file = tree / "skills/lean-certificate-batch/LICENSES/MIT.txt"
         file.write_text("altered")
         with self.assertRaisesRegex(skills.Invalid, "digest mismatch"):
             skills.verify(tree)
         file.unlink()
-        file.symlink_to(ROOT / "skills/lean-beam/NOTICE")
+        file.symlink_to(ROOT / "skills/lean-certificate-batch/LICENSES/MIT.txt")
         with self.assertRaisesRegex(skills.Invalid, "invalid file"):
             skills.verify(tree)
 
