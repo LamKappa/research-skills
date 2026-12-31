@@ -1,5 +1,7 @@
 # What the binding leaves to the project
 
+For the full requirements, read [the public standard](../standard/CertificateRules.v1.0.md). A [record template](../assets/batch-record.md) and a [worked Lean proof](../examples/packing/walkthrough.md) are available.
+
 Before computation, write the exact input domain, theorem and required outputs independently of the proposed checker. Retain the batch ID, source digests, policy version and the project's toolchain and dependency locks. Keep each item's original key and units.
 
 | Question | Evidence to locate |

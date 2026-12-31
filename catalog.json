@@ -67,16 +67,31 @@
         "LICENSE": "2d9b35f652ce02ace8a8fd577d093de1c3dec3425b3b1febcf6bb5e8b89c3af4",
         "LICENSES/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
         "LICENSES/MIT.txt": "57cd654429ac98a2bbea7690ae50865923b79047bc20dae7c93403ecdbc34af8",
-        "SKILL.md": "80e43ed4d4771ac047d5f3fcf3f725e37dcf53dbaf9c6026c40a7272109d2396",
-        "agents/openai.yaml": "dcf1da9dfae015f917540edc3cc9e151ffd9f17f7076a04f338788eda484e072",
+        "SKILL.md": "0f108a46849e2a559bf25b1c6cc608854b9c23cf1b854da1af7592ad13bb8cb0",
+        "agents/openai.yaml": "da5de35b51c041a43aa1a0d1eb4f6d2185cba3bee07bdef1ae9344d3ba70b464",
+        "assets/batch-record.md": "e6dd9381c94604adcc57322b2363d8af8ea23cee60f095ca1c873d5c4c2826df",
+        "examples/packing/Checker.lean": "a7f447f596c9467113d87bf4990784118268967f4a81556f6a77a3dd5b92deae",
+        "examples/packing/Consumer.lean": "fffa391f7b072b7d40e29ee6a9419cb82f3cbda4bbe94df8d291a0dc9730f838",
+        "examples/packing/Instance.lean": "3c52f4df44013ea2a2a44a5411bb3227f2917edc0e9ac8fe0214f318333d46f0",
+        "examples/packing/Review.lean": "c138b9fbb0c5a94fd9d9513b296cb2375a2fd23ca5ddcc22362aed38ae675e02",
+        "examples/packing/Task.lean": "3e2f3b1301b9836f3ef45070ec977606757772eb0f4241e3a689df4dcbce9a6b",
+        "examples/packing/scope.json": "eb3bcd41f13e0193803fbc3b977a58e5b0cff5778dd80007689268b824ad4b55",
+        "examples/packing/walkthrough.md": "81b876a01825581d6b99c33f51c2479363b175870440f27193d78270fa02a8d4",
         "examples/rules/index.json": "466e19d1025b0edeb4aefafe6bdc2293517a10c3bcaa3854bce2d7b678634474",
         "examples/rules/review.txt": "f382085914e9b4741615b707d423a8c01c7ab1cebce97d42f6954d830575efae",
         "examples/rules/v1.md": "430a889735dfd6d5bd90f759f554133ff531f3cc3e70a6b3676f05366f1b6092",
         "examples/rules/v2.md": "4a67915e7ecef9fc252e0b0ae953e1e3f446aae4ece3bb2bd6717900db09151e",
-        "references/evidence.md": "b8c56607b3447b5fd8c7b83ece3e91deef5be4ad1c7d624631bd6c2107a352c2",
+        "references/adoption.md": "b61dfa0f16b6afe671ae92eded21558828d5764803c59171238b120ce739c787",
+        "references/audit.md": "fc01dde807c0e28ec104ff842329cd4db315a246ee85f0a9fe4373bc794b971b",
+        "references/evidence.md": "dc8eae92e11d5e486f588f4a1cc866973383f97fe8055a77e72e39046f3a81d6",
         "references/reader.md": "3a8c51723ac2a412aa76f78be489faf738408d2666f6c65a96d7b9c9857b1d18",
-        "references/rules.md": "4ed89b767fbca4f6143d8864fe8364d50007081d6532f923dd86396d400caecd",
-        "scripts/batch.py": "560e2009db56cd1594b28fa695be8c8cae68c442730484a97ff74d2b808609c8"
+        "references/rules.md": "d0a70bb95978f8b89948eee9d62f39968b2e19d41efa578d0311a46c6357d16e",
+        "scripts/batch.py": "cea16696c0e78f0f22bfb6d514e60043c4b4a9b8aaac5b2c4f46276a7b6553d1",
+        "scripts/check_audit.py": "dbdc9a7d67943f0b913692bb43a2dcea8ae07960e0c29e745e5367bc9868b29e",
+        "scripts/run_example.py": "824769bbb9b9f2dcf48019de744dfc15e521f44ad3659303a842d87f164129a6",
+        "standard/CertificateAudit.lean": "f6839c106792bd043c0abb058df4b8b6dbb69711c3f04d1b2bd691d829c8378b",
+        "standard/CertificateRules.v1.0.md": "088dad0c47f5208047f35871e683c40350e72757e89194548fa0fae428c58ec4",
+        "standard/manifest.json": "70433a3f5d7bd656ad1ad5180299b38edc9e6a6cd785cdcaa994f75f0a6c0bc3"
       },
       "license": "MIT OR Apache-2.0"
     },
@@ -167,5 +182,5 @@
       "license": "MIT OR Apache-2.0"
     }
   },
-  "version": "0.3.0"
+  "version": "0.4.0"
 }

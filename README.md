@@ -11,7 +11,7 @@
 | Reuse a technique | [method-cards](skills/method-cards/SKILL.md) | Searchable Markdown cards with hypotheses, examples and limits. Preview edits before saving |
 | Resume a line of research | [research-archive](skills/research-archive/SKILL.md) | A local record of attempts, counterexamples, corrections and the evidence behind them |
 | Reproduce a calculation | [reproducible-computation](skills/reproducible-computation/SKILL.md) | Resumable blocks, coverage checks and an optional independent calculation |
-| Start or replay a Lean certificate batch | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | A versioned receipt for the rules, audit material and allowed assumptions used by one batch |
+| Start or replay a Lean certificate batch | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | A complete [certificate standard](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md), a Lean axiom audit and a worked proof |
 | Write a mathematical paper | [research-paper-writing](skills/research-paper-writing/SKILL.md) | Proof exposition, a TeX checker, a worked manuscript and an optional 27-item comparison rubric |
 | Coordinate Codex sessions | [cowork](skills/cowork/SKILL.md) | Local requests, replies and corrections that preserve each session's own goal |
 
@@ -39,17 +39,16 @@ The first command finds a [counterexample](skills/method-cards/examples/cards/pa
 
 ### Two more offline examples
 
-Inspect the rules for a synthetic certificate batch or check the [weighted scheduling manuscript](skills/research-paper-writing/examples/intervals.tex) and its claim map. These examples run without a Lean installation or TeX engine.
+Read the complete [public certificate standard](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md) or check the [weighted scheduling manuscript](skills/research-paper-writing/examples/intervals.tex) and its claim map. These examples run without a Lean installation or TeX engine.
 
 ```sh
-python3 -IB skills/lean-certificate-batch/scripts/batch.py start \
-  --rules-dir skills/lean-certificate-batch/examples/rules
+python3 -IB skills/lean-certificate-batch/scripts/batch.py standard
 python3 -IB skills/research-paper-writing/scripts/papercheck.py \
   --root skills/research-paper-writing --tex examples/intervals.tex \
   --map examples/intervals.json --brief
 ```
 
-The first prints the complete teaching policy. The second reports three claims and six labels. Neither command evaluates a mathematical proof.
+The first prints the full standard. The second reports three claims and six labels. To check an actual certificate, run the [packing example](skills/lean-certificate-batch/examples/packing/walkthrough.md) with an installed Lean 4 SDK. The example proves feasibility and optimality, imports the result and checks its axiom dependencies.
 
 ## Install one skill
 
@@ -78,7 +77,7 @@ The Python helpers use the standard library. Use macOS or Linux for the full tes
 
 - **GitHub search** uses public endpoints for online queries. Its [sample catalog](skills/github-search/examples/catalog.md) works offline.
 - **Research notes and computations** use folders and files you select. Only run programs you trust. Keep working data outside shared source directories.
-- **Lean certificate batches** use a [project-owned rules directory](skills/lean-certificate-batch/references/rules.md) or an explicitly chosen reader. Real batches require the project's own approved policy.
+- **Lean certificate batches** can [adopt the bundled policy](skills/lean-certificate-batch/references/adoption.md) or use an existing project-approved rules directory or reader. A frozen batch retains its original binding.
 - **Paper writing** can work directly with a draft. Its optional [source checks](skills/research-paper-writing/references/checks.md) and [review summaries](skills/research-paper-writing/references/panel.md) run locally on selected files.
 - **Cowork** has a [disposable demo](skills/cowork/scripts/demo.py). An `unverified_degraded` client status is expected during the demo. Copying the skill leaves project hooks and the coordination database untouched. [Project setup](skills/cowork/references/INSTALL.md) is a separate step.
 

@@ -1,0 +1,12 @@
+{
+  "schema": "certificate-scope/v1",
+  "modules": ["Task", "Checker", "Instance", "Consumer"],
+  "roots": [
+    "Shipping.rows_sound",
+    "Shipping.sound",
+    "Shipping.accepted",
+    "Shipping.certified",
+    "shipment_plan"
+  ],
+  "axiom_limits": {}
+}

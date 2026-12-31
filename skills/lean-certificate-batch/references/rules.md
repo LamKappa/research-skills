@@ -1,5 +1,7 @@
 # A portable rules directory
 
+To adopt the [complete public standard](../standard/CertificateRules.v1.0.md) directly, follow [the initialization guide](adoption.md). This page covers custom project policies and older versions.
+
 Use a directory approved by the project owner. It holds a UTF-8 `index.json`, a complete UTF-8 rules document for every retained version, and the exact audit file or a manifest of the audit files. A digest can establish consistency with that index. Verify the authority of the index separately, for example against the project's reviewed commit.
 
 The [teaching index](../examples/rules/index.json) has two entries. The [first](../examples/rules/v1.md) and [second](../examples/rules/v2.md) documents deliberately share a [synthetic checklist](../examples/rules/review.txt). The selector and revision in this example identify no real compiler. Keep teaching and production data separate.

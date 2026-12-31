@@ -11,7 +11,7 @@
 | 查方法或把论证制成卡片 | [method-cards](skills/method-cards/SKILL.md) | 把这次反例整理成可检索的卡，先给我看草稿。 |
 | 接着上次的研究往下做 | [research-archive](skills/research-archive/SKILL.md) | 找回最近一次失败的尝试，看看后来有没有更正。 |
 | 算出结果并能复算 | [reproducible-computation](skills/reproducible-computation/SKILL.md) | 从已完成的分段继续，最后用独立公式复算。 |
-| 为 Lean 计算证书绑定规范 | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | 读取本批完整规范，复验时检查原版本、审计材料和公理清单。 |
+| 使用 Lean 计算证书规范 | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | 按[完整通用规范](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md)制定检查计划，复验原记录并核对传递公理。 |
 | 把已有结果写成论文 | [research-paper-writing](skills/research-paper-writing/SKILL.md) | 改写这段证明，保留共同见证、量词和成本保证。 |
 | 协调同一项目的多个会话 | [cowork](skills/cowork/SKILL.md) | 哪些问题还在等答复？只查看状态，不加入会话。 |
 
@@ -39,11 +39,10 @@ python3 -B skills/research-route-review/scripts/check_route.py \
 
 ### 再试两个离线示例
 
-下面两条命令分别读取合成的证书规则、检查区间调度教学稿。无需安装 Lean 或 TeX。前者读取规则，后者检查结构和引用，两者都不判定证明成立。
+下面两条命令分别读取[完整计算证书规范](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md)、检查区间调度教学稿。两者都无需安装 Lean 或 TeX。若要实际验证证书，可用已有 Lean 4 工具链运行[装箱示例](skills/lean-certificate-batch/examples/packing/walkthrough.md)，从通用正确性证明一直检查到下游导入与逐定理公理审计。
 
 ```sh
-python3 -IB skills/lean-certificate-batch/scripts/batch.py start \
-  --rules-dir skills/lean-certificate-batch/examples/rules
+python3 -IB skills/lean-certificate-batch/scripts/batch.py standard
 python3 -IB skills/research-paper-writing/scripts/papercheck.py \
   --root skills/research-paper-writing --tex examples/intervals.tex \
   --map examples/intervals.json --brief
@@ -79,7 +78,7 @@ python3 -B tools/skills.py install method-cards --project "$PROJECT" --apply PLA
 
 - **方法卡与研究档案**　可从空目录开始。[方法卡](skills/method-cards/references/save.md)使用普通 Markdown，[研究档案](skills/research-archive/references/records.md)使用独立 SQLite 文件。两者不自动寻找私人笔记。
 - **检索、审查与计算**　在线检索使用 GitHub 的公开接口。路线审查读取指定目录内的交接和相关 Markdown。计算工具执行显式选定的可信程序，见[分段与恢复](skills/reproducible-computation/references/runner.md)。
-- **Lean 计算证书批次**　使用[项目自己的规范目录](skills/lean-certificate-batch/references/rules.md)或显式指定的可信读取器。冻结批次按原版本复验。
+- **Lean 计算证书批次**　新项目可[采用随包规范](skills/lean-certificate-batch/references/adoption.md)，已有项目沿用获准的规范目录或可信读取器。冻结批次按原绑定复验。
 - **研究论文写作**　可直接处理已有稿件。另有[只读 TeX 检查](skills/research-paper-writing/references/checks.md)和[多稿评分复算](skills/research-paper-writing/references/panel.md)。
 - **Cowork**　可先在临时环境运行 `python3 -B skills/cowork/scripts/demo.py`。启用项目 Hooks、数据库和会话协作需要另按[新项目安装说明](skills/cowork/references/INSTALL.md)操作。演练不启动真实客户端。
 

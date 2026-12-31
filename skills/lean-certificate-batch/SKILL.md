@@ -1,50 +1,46 @@
 ---
 name: lean-certificate-batch
-description: "Start or replay a versioned rules binding for a Lean computation certificate. Use before a new finite enumeration, reflection check, numerical bound or batch verification, and when auditing a frozen run. Ordinary deductive proofs and calculations outside Lean do not need this workflow."
+description: "Use the bundled Lean computation certificate standard or a project's approved rules to plan, check and replay finite enumeration, reflection and numerical proofs. Audit coverage, proof dependencies and performance claims. Skip ordinary deductive proofs and calculations outside Lean."
 license: MIT OR Apache-2.0
 ---
 # Lean certificate batches
 
-Bind each new batch to the project's complete current rules before choosing a reduction, generating a certificate or checking it. For work already underway, recover the original binding. An existing batch keeps the same rules across shards, retries and resumed work.
+[Read the complete public standard](standard/CertificateRules.v1.0.md) · [Try a real Lean example](examples/packing/walkthrough.md) · [Batch record template](assets/batch-record.md)
 
-The [reader](scripts/batch.py) runs with Python 3.11 or later on macOS and Linux. It verifies a policy and its recorded metadata. It never starts Lean, launches a job, approves a proof or changes the active version.
+A certificate is a proposed witness. Before optimizing its check, identify the original theorem, its exact inputs and the complete set of obligations. Keep the proof of checker soundness, the check of the proposed data and the implication back to the original goal separate.
 
-## Start a batch
+## Select the rules
 
-Identify the batch, project authority and allowed workspace. Use the project's trusted rules directory or its explicitly chosen reader. When using a directory, set `BATCH` to the absolute path of this skill's `scripts/batch.py` and `RULES` to that directory. Run from the batch workspace.
+**New project without a policy.** Read the [bundled standard v1.0](standard/CertificateRules.v1.0.md) and inspect the [audit command](standard/CertificateAudit.lean). To print the full text without a compiler or project, run this from the skill directory.
+
+```sh
+python3 -IB scripts/batch.py standard
+```
+
+When authorized to adopt the standard, follow [project setup](references/adoption.md). In an existing project with an approved policy, use the [project's rules directory](references/rules.md) or its explicitly selected [trusted reader](references/reader.md). A missing or damaged historical binding must never cause a switch to the bundled policy.
+
+**Existing batch.** Recover its recorded policy. Shards, retries and resumed work within a batch share that original binding. Do not change an active project, restart paused work or update a frozen receipt.
+
+## Start or replay
+
+Set `BATCH` to the absolute path of [scripts/batch.py](scripts/batch.py) and `RULES` to the adopted directory. Work in an authorized batch directory.
 
 ```sh
 python3 -IB "$BATCH" start --rules-dir "$RULES" --record rules.json
 ```
 
-Read the **entire** returned document. Preserve the version and full-document SHA-256 in the batch record. If the display was truncated, use the recorded version to recover the exact text and check the digest. When the project already records the binding, omit `--record` and use its record system. If a file is needed, create it during the first read. A second `start` could observe a newer policy.
+Read the entire returned document. If the display is truncated, retrieve the exact version using the receipt and verify its full digest. Record the version and SHA-256 before generating evidence. When the project has its own record system, omit `--record` and keep the binding there. Request a receipt in the first read if needed. Another `start` could see a newer active policy.
 
-Each new batch reads the active rules again, even in the same conversation. If the policy, digest or authority cannot be established, pause dependent work and report the precise discrepancy. Do not substitute a remembered version, the example policy or the latest policy for a missing historical version.
-
-## Apply the rules
-
-Identify the original inputs, target, quantifiers and complete set of obligations before reducing them. Follow the project's own toolchain, resource constraints and review procedure. Keep distinct evidence for checker soundness, coverage of the required cases and the implication back to the theorem. See [the evidence checklist](references/evidence.md).
-
-## Replay an existing batch
+For each **new** batch, read the current policy again. To continue this same batch, use the original receipt.
 
 ```sh
 python3 -IB "$BATCH" replay --rules-dir "$RULES" --record rules.json
 ```
 
-This checks the version, exact rules, document name, toolchain selector, recorded Lean revision, audit digest and permitted axioms. A mismatch needs investigation. A replay never replaces the receipt or advances to another version.
+Replay checks the document, version, digest, recorded toolchain, audit digest and axiom list. Supply `--lean-version` with the compiler banner when you also want to check the selected compiler against the receipt. If only a version and hash survive, `replay --at VERSION --expect SHA256` checks the original text but cannot recover the earlier trust settings.
 
-If only the original version and document hash survive, use `replay --at VERSION --expect SHA256` with the same policy source. This identifies the original text but cannot establish that the earlier toolchain, audit code or axiom list was the same.
+## Produce and check the evidence
 
-## Try it offline
+Follow the bound document. Use the [evidence checklist](references/evidence.md) and the [record template](assets/batch-record.md) when preparing a handoff. For the public standard, [run a module and theorem audit](references/audit.md) against an independent list of required roots. Report the exact scope and anything still open. A receipt records a policy. Only the mathematical argument and the required verification can establish the theorem.
 
-Run from the skill directory. Both commands read synthetic data only.
-
-```sh
-python3 -IB scripts/batch.py start --rules-dir examples/rules
-python3 -IB scripts/batch.py replay --rules-dir examples/rules --at v1 \
-  --expect 430a889735dfd6d5bd90f759f554133ff531f3cc3e70a6b3676f05366f1b6092
-```
-
-The second command uses the full digest from the v1 entry in the [example index](examples/rules/index.json). The first command reads v2 and the second reads v1. No compiler or project checkout is needed for this exercise.
-
-[Set up a rules directory](references/rules.md) · [Connect a trusted executable](references/reader.md)
+For a complete example, [the packing walkthrough](examples/packing/walkthrough.md) starts from an independent specification, proves a checker sound for every list, verifies an optimal allocation for one input, imports it from another module and inspects the actual transitive axioms. The separate [toy rule versions](examples/rules/index.json) exercise version changes only.

@@ -1,0 +1,13 @@
+{
+  "schema": "certificate-standard/v1",
+  "version": "v1.0",
+  "document": "CertificateRules.v1.0.md",
+  "sha256": "088dad0c47f5208047f35871e683c40350e72757e89194548fa0fae428c58ec4",
+  "audit": "CertificateAudit.lean",
+  "audit_sha256": "f6839c106792bd043c0abb058df4b8b6dbb69711c3f04d1b2bd691d829c8378b",
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -61,19 +61,22 @@ Try this request with [Research Paper Writing](skills/research-paper-writing/SKI
 
 A precise revision can be short. For arbitrary sets the common time can depend on the pair. For a finite nonempty family of pairwise intersecting nonempty closed bounded intervals, choose the largest left endpoint. Each interval starts at or before that point and intersects an interval starting there, so it ends at or after that point. Closedness gives the shared witness.
 
-## 6. Preserve a batch policy separately from a proof
+## 6. From a policy to a checked certificate
 
-A formal development might check a finite table as one part of its argument. To see what a policy receipt can recover, use this synthetic exercise from the repository root. The receipt stays in a temporary folder.
+Read the [full certificate standard](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md) in your browser or print it locally. This step needs only Python.
 
 ```sh
-BATCH="$PWD/skills/lean-certificate-batch/scripts/batch.py"
-RULES="$PWD/skills/lean-certificate-batch/examples/rules"
-DEMO="$(mktemp -d)"
-(
-  cd "$DEMO" || exit 1
-  python3 -IB "$BATCH" start --rules-dir "$RULES" --record receipt.json
-  python3 -IB "$BATCH" replay --rules-dir "$RULES" --record receipt.json
-)
+python3 -IB skills/lean-certificate-batch/scripts/batch.py standard
 ```
 
-Both commands should show the same policy. The [evidence checklist](skills/lean-certificate-batch/references/evidence.md) explains the additional argument needed to establish coverage and soundness. A writing-only request can refer to an existing receipt without starting any new batch.
+The [packing example](skills/lean-certificate-batch/examples/packing/walkthrough.md) proves why a list of box counts is valid and optimal, then checks a concrete proposal. Set `LEAN` to the actual installed SDK's `bin/lean`. The following command works in a fresh output directory and leaves your project alone.
+
+```sh
+DEMO="$(mktemp -d)"
+python3 -IB skills/lean-certificate-batch/scripts/run_example.py \
+  --lean "$LEAN" --out "$DEMO/packing"
+```
+
+The output records three separate facts. The receipt identifies the policy. The Lean proof derives the result from the checker. The audit reports which assumptions each theorem used. Review the [source of the theorem](skills/lean-certificate-batch/examples/packing/Task.lean) independently to see whether it answers the intended question.
+
+To use the policy in a new project, follow [project setup](skills/lean-certificate-batch/references/adoption.md). A writing-only request can cite an existing receipt without starting a new proof batch.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the current certificate rules, replay a recorded version or describe a new entry."""
+"""Read the bundled standard, initialize a local policy, start a batch or replay its receipt."""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +21,12 @@ DIGEST = re.compile("[0-9a-f]{64}")
 MAX_METADATA = 1024 * 1024
 MAX_DOCUMENT = 16 * 1024 * 1024
 MAX_AUDIT = 64 * 1024 * 1024
+STANDARD = Path(__file__).resolve().parents[1] / "standard"
+STANDARD_FILES = ("CertificateRules.v1.0.md", "CertificateAudit.lean")
+PERMITTED = ["propext", "Quot.sound", "Classical.choice"]
+RELEASE = r"4\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?"
+SELECTOR = re.compile(r"(?:leanprover/lean4:)?v?(" + RELEASE + r")")
+BANNER = re.compile(r"Lean \(version (" + RELEASE + r"), [^,\n]+, commit ([a-f0-9]{40}), [^()\r\n]+\)")
 
 
 def require(condition, reason):
@@ -153,6 +159,84 @@ def rules_root(folder):
     return here.resolve(strict=True)
 
 
+def standard_files():
+    """Verify the public template before printing or installing it. Never use a local fallback."""
+    raw = read_file(STANDARD, "manifest.json", MAX_METADATA)
+    profile = parse_json(raw)
+    require(isinstance(profile, dict) and set(profile) == {"schema", "version", "document",
+            "sha256", "audit", "audit_sha256", "permitted_axioms"}
+            and profile["schema"] == "certificate-standard/v1" and profile["version"] == "v1.0"
+            and (profile["document"], profile["audit"]) == STANDARD_FILES
+            and profile["permitted_axioms"] == PERMITTED, "Unexpected public profile.")
+    body = read_file(STANDARD, profile["document"], MAX_DOCUMENT)
+    audit = read_file(STANDARD, profile["audit"], MAX_AUDIT)
+    require(body and sha(body) == profile["sha256"] and audit and sha(audit) == profile["audit_sha256"],
+            "Bundled standard or audit digest mismatch. Restore the verified package.")
+    require(read_file(STANDARD, "manifest.json", MAX_METADATA) == raw, "Public profile changed.")
+    return profile, body, audit
+
+
+def compiler_identity(banner, selector):
+    """Consume the caller-supplied Lean banner as text, never as a command."""
+    require(isinstance(banner, str) and clean_text(banner.strip()), "Supply the complete lean --version output.")
+    actual = BANNER.fullmatch(banner.strip())
+    selected = SELECTOR.fullmatch(selector) if isinstance(selector, str) else None
+    require(actual and selected and selected[1] == actual[1],
+            "Expected matching, pinned Lean 4 versions and a full compiler commit. "
+            "For custom selectors use the manual directory procedure.")
+    return actual[2]
+
+
+def initialize(folder, banner, selector=None):
+    """Create one project-owned copy. Existing directories and user files are never merged."""
+    profile, body, audit = standard_files()
+    pin_file = Path.cwd() / "lean-toolchain"
+    if pin_file.exists() or pin_file.is_symlink():
+        pinned = read_file(Path.cwd(), "lean-toolchain", 1024).decode("utf-8").strip()
+        require(selector is None or selector == pinned, "Explicit selector conflicts with lean-toolchain.")
+        selector = pinned
+    require(selector is not None, "Supply the actual release selector or initialize beside lean-toolchain.")
+    revision = compiler_identity(banner, selector)
+    info = metadata({**{k:profile[k] for k in ("version", "sha256", "document", "audit_sha256", "permitted_axioms")},
+                     "selector":selector, "lean_commit":revision})
+    row = {**info, "audit":profile["audit"]}
+    index = {"schema":"certificate-rules/v1", "active":row["version"], "versions":[row]}
+    index_bytes = (json.dumps(index, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    target = receipt_path(folder)
+    require(all(not part.startswith(".") for part in Path(target).parts),
+            "Use a new visible directory for the policy.")
+    require(not (Path.cwd() / target).resolve().is_relative_to(STANDARD.parent),
+            "Choose a project directory outside this skill.")
+    with parent_dir(Path.cwd(), target) as (parent, name):
+        try:
+            os.mkdir(name, mode=0o700, dir_fd=parent)
+        except FileExistsError:
+            raise ValueError("The target directory already exists. Keep its policy and receipts.") from None
+        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY, dir_fd=parent)
+        try:
+            # Write the activation index last. An incomplete directory has no usable active entry.
+            for filename, data in ((row["document"], body), (row["audit"], audit), ("index.json", index_bytes)):
+                dest = os.open(filename, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+                               0o600, dir_fd=fd)
+                with os.fdopen(dest, "wb") as f:
+                    f.write(data)
+                    f.flush()
+                    os.fsync(f.fileno())
+            require(os.path.samestat(os.fstat(fd), os.stat(name, dir_fd=parent, follow_symlinks=False)),
+                    "Policy directory changed during creation.")
+        finally:
+            os.close(fd)
+    installed, text = from_directory(target)
+    require(installed == info and text.encode("utf-8") == body, "Policy read-back failed.")
+    return {"created":target, "rules":info, "compiler_identity":"supplied banner", "batch_started":False}
+
+
+def verify_compiler(info, banner):
+    if banner is not None:
+        require(compiler_identity(banner, info["selector"]) == info["lean_commit"],
+                "The supplied compiler commit differs from the recorded revision.")
+
+
 def describe(folder, version, document, audit, selector, lean_commit, axioms):
     root = rules_root(folder)
     document, audit = relative(document), relative(audit)
@@ -275,6 +359,12 @@ def load(*, folder="certificate-rules", reader=None, pinned=None, expected=None)
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     sub = parser.add_subparsers(dest="action", required=True)
+    show = sub.add_parser("standard", allow_abbrev=False, help="print the full bundled public standard")
+    show.add_argument("--json", action="store_true", help="include the portable profile and complete rules")
+    setup = sub.add_parser("init", allow_abbrev=False, help="create a new rules directory for a pinned Lean 4 project")
+    setup.add_argument("--rules-dir", default="certificate-rules", help="a new project-relative directory")
+    setup.add_argument("--selector", help="pinned release selector, default read from lean-toolchain here")
+    setup.add_argument("--lean-version", required=True, help="full output of lean --version from the selected SDK")
     for action in ("start", "replay"):
         cmd = sub.add_parser(action, allow_abbrev=False)
         src = cmd.add_mutually_exclusive_group()
@@ -283,6 +373,7 @@ def main(argv=None):
         src.add_argument("--reader", help="absolute path to a trusted executable implementing problem rules")
         cmd.add_argument("--record", help="receipt relative to the current directory, never overwritten")
         cmd.add_argument("--json", action="store_true", help="print the complete rules and binding as JSON")
+        cmd.add_argument("--lean-version", help="check supplied lean --version output against this binding")
         if action == "replay":
             cmd.add_argument("--at", help="recorded version, paired with --expect")
             cmd.add_argument("--expect", help="recorded lowercase SHA-256 of the complete rules")
@@ -294,6 +385,16 @@ def main(argv=None):
     describe_cmd.add_argument("--axiom", action="append", default=[])
     a = parser.parse_args(argv)
     try:
+        if a.action == "standard":
+            profile, raw, _ = standard_files()
+            if a.json:
+                raw = (json.dumps({"profile":profile,"body":raw.decode("utf-8")}, ensure_ascii=False) + "\n").encode()
+            sys.stdout.buffer.write(raw)
+            return
+        if a.action == "init":
+            result = initialize(a.rules_dir, a.lean_version, a.selector)
+            sys.stdout.buffer.write((json.dumps(result, ensure_ascii=False, indent=2)+"\n").encode("utf-8"))
+            return
         if a.action == "describe":
             entry = describe(a.rules_dir, a.version, a.document, a.audit, a.selector, a.lean_commit, a.axiom)
             print(json.dumps(entry, ensure_ascii=False, indent=2))
@@ -309,6 +410,7 @@ def main(argv=None):
                     else:
                         raise ValueError("Receipt exists. Check its batch and use replay.")
             info, body = load(**opts)
+            verify_compiler(info, a.lean_version)
             if a.record is not None:
                 save_record(a.record, info)
         elif a.record is not None:
@@ -318,6 +420,8 @@ def main(argv=None):
             require(read_record(a.record) == original, "Receipt changed during replay.")
         else:
             info, body = load(pinned=(a.at, a.expect), **opts)
+        if a.action == "replay":
+            verify_compiler(info, a.lean_version)
         if a.json:
             output = json.dumps({"rules": info, "body": body}, ensure_ascii=False) + "\n"
         else:
