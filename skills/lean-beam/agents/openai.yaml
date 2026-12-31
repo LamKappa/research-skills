@@ -6,7 +6,7 @@
 interface:
   display_name: "Lean Beam"
   short_description: "Detect the Lean toolchain and verify Beam probes"
-  default_prompt: "用 $lean-beam 检查本项目的工具链，选择匹配的指南并定位当前证明错误。"
+  default_prompt: "Use $lean-beam to match this project's toolchain and diagnose the current proof error."
 
 policy:
   allow_implicit_invocation: true

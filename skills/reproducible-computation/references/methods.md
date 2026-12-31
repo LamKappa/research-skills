@@ -1,19 +1,19 @@
-# 选择计算与复验方式
+# Choosing how to calculate and check a result
 
-| 要求 | 可用方法 | 交付前检查 |
+| Request | Method | What to verify |
 | --- | --- | --- |
-| 精确整数、计数 | 先化简、估算位数，再用任意精度整数或经验证的专用工具 | 边界、独立小规模枚举、守恒量或独立公式 |
-| 有理数与符号式 | 保留分子分母或符号结构，显式列出非零条件 | 回代原式，核实约分和分支条件 |
-| 浮点或数值解 | 记录精度和停止准则，比较病态与良态输入 | 检查尺度、条件数和残差，必要时做高精度对照 |
-| 抽样和模拟 | 记录生成器、种子、样本规模和抽样方式 | 区分抽样误差与系统偏差，按分布条件解释区间 |
-| 需要严格上下界 | 选有数学保证的界、外向舍入或可复核证书 | 核对舍入方式、覆盖范围和异常分支 |
+| Exact integers or counts | Simplify, estimate bit length, then use arbitrary precision or a trusted specialist tool | Boundary cases, a small independent enumeration, an invariant or a separate formula |
+| Rationals and symbolic expressions | Preserve fractions or symbolic structure and record nonzero assumptions | Substitute into the original equation. Check cancellations and branches |
+| Numerical solutions | Record precision and the stopping rule. Include ill-conditioned examples | Scale, conditioning and residuals. Repeat at higher precision when warranted |
+| Sampling and simulations | Record the generator, seed, sample count and sampling scheme | Separate sampling error from systematic bias. State the assumptions behind intervals |
+| Rigorous bounds | Use a proved bound, outward rounding or a checkable certificate | Rounding rules, domain coverage and exceptional cases |
 
-## 用到外部工具时
+## External tools
 
-已安装和当前可执行是两件事。先核实被选工具的版本和一条最小算例。记录精确输入与单位，确认工具实际处理的是所需表达式。指定的符号系统无法用时，明确什么部分可以等价计算，哪项指定要求仍未满足。
+Confirm the selected tool's version with a small calculation. Keep the exact input and units. Check that the engine evaluated the intended expression. When the requested tool is unavailable, describe which quantities an alternative computes equivalently and what remains unchecked.
 
-## 遇到长任务
+## Long runs
 
-把域划成可检查的互不重叠小块。先选开头、中间和末尾做一次估算。保留已完成区间及其输入和代码摘要。超时后确认旧作业状态，再恢复缺失部分。只有能从实际区间重建完整覆盖时，才把部分结果提升为本次运行的全量结果。
+Split the domain into disjoint pieces. Estimate cost near the start, middle and end. Preserve the completed ranges and their input and code digests. After a timeout, establish the state of earlier work before restarting it. Claim full coverage only when the actual blocks reconstruct the entire domain.
 
-核验样例应包含容易暴露偏差的情况，例如空集、重复值、恰在阈值处、最后一块不足整段。随机试验应注明覆盖的样本。需要证明一般命题时，另给推导或覆盖所有情况的可复核证据。
+Include cases that expose boundary mistakes, such as an empty set, a repeated value, an exact threshold or a short final block. For a random trial, describe the sampled scope. A general claim still needs an argument or checkable evidence covering every case.

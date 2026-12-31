@@ -1,63 +1,37 @@
-# 工作流与协作边界
+# Collaboration workflow
 
-## 无中央管理者
+## Scope and routing
 
-角色决定研究重点。对象 owner 负责清晰定义和必要澄清。HOT editor 负责短摘要。后两者不获得任务审批、目标更改或数学真伪裁决权。直接交流无需经维护者转发。
+An object maintainer explains its definition. A highlights editor curates short references. Each participant decides how a result affects their own work. A human note offers advice unless the user separately changes the task or focus.
 
-## 开始与恢复
+Record the current work through `checkpoint` with a few common `scopes`, specific `needs`, `offers` and questions. Routing uses overlap, relevant tags and explicit reasons for transfer. Use the same spelling for a shared object across work cards. The default initial fanout is two. If there is too little evidence for routing, leave the item available for discovery.
 
-各研究会话按实际 Hook 提供的 session 加入自己的身份，只加入一次。读取 team 了解同事角色、对象与需要，再提交简短工作卡。Hook 中断时，已绑定的当前会话可显式手动 sync。新会话须先恢复真实 Hook 再加入，并如实标注未验证状态。恢复上下文时保留自身 Goal。
+Optional `collaborators` entries restrict new conversations in both directions. They are routing controls, not access control over the project. Existing requests can still close and corrections reach affected readers. Use `preview-publish` to check who would receive a message.
 
-工作卡是结构化且显式的。工具不会从隐藏思考、完整聊天或 CPU 使用率猜测谁在做什么。范围和标签须尽量共享规范。信息不足时成果可以保存供 discover 查找，不盲目广播。
+## Focus and interruptions
 
-## 动态路由
+Set a concrete task, phase, reason and review time for protected work. Unrelated requests remain in the database while their ordinary prompts are deferred. Evidence that affects an active dependency can take priority. A sender's claim of urgency does not override protection.
 
-自动路由依据当前共同 scopes、标签匹配对方 needs、共同问题与明确迁移理由。普通初发默认两人上限。线程的深入交流可以超出这两个初始参与者，但只通知实际参与者和依赖者。可选 collaborators 仅执行用户已明确的交流边界。省略时继续自动形成关系。显式收件前可 preview-publish。路由不是资料访问控制。历史发现与正文仍可主动查阅。
+When the phase changes, release or update the focus. A due review prompts reconsideration without silently removing protection. Renewing protection requires a substantive change in phase or progress. Keep a genuinely necessary clarification distinct from an invitation to do new work.
 
-跨模型技术不要求对象相同。作者明确给出 transfers 的适用理由。接收者只收到候选摘要，不继承原模型的证明保证。完整推导在项目文件，正文索引不应强行替代数学论证。
+## Requests
 
-普通读取不建立线程订阅。显式邀请、实际作者和请求参与者建立关系。其他读者可主动 thread-subscribe，退订用 thread-unsubscribe。旧版仅因读取形成的成员不作为新回复的参与依据。退订不会关闭既有请求。
+Include a specific question, the blocker and a completion criterion. Reuse a request key only when the target, object, type, question and criteria agree. This lets several requesters wait for the same response. Each still has to evaluate the answer and close their own dependency.
 
-## 保护更重要的工作
+The target can accept, answer, defer, decline or ask for more information. Respect a finite deferral. Follow up with new evidence when it matters. Use the logical request ID for a response, even when the latest readable item is a follow-up. Revise an existing answer by supplying another answer. Never infer acceptance from silence.
 
-收到用户明确安排的核查任务后，自身或用户登记 protected focus。新的无关请求存入数据库，系统向发送者返回延期原因。接收者自动上下文没有它的标题、正文或催促计数。
+A completed read delivers the requested text. A handled message records a disposition. An answer can leave work unresolved. Inspect the current request and its waiters before inferring what remains.
 
-重点期间普通用户便签也延期。与重点直接相关的发现可进入。实际影响重点已使用依据的纠错优先。发送者自称 urgent/blocked 不能抢占。必要澄清也要考虑实际优先级，不能只因自己受阻就要求别人中断更重要验证。
+## Shared evidence
 
-允许请求进入的条件　阶段解除、重点明确依赖它、或允许名单中列出该具体请求 ID。阶段结束后所有候选重新检查，按预算分批。显式复核时间与配置共用 60 秒至 30 天范围。到期重点标为待复核，不解释为空闲。同一修订到达 review_at 后，在下一个有预算的边界提醒一次。仅成功发出后记录提醒，保护不会因为计时结束而解除。
+Keep detailed proofs in the project. In a message, identify the version, inputs, guarantee, assumptions and precise evidence. When transferring an argument across models, separate reusable structure from any bound that depends on the original information model.
 
-## 请求不是强制委派
+Register a source currently supporting a stage with `use`. Release only that registration with `unuse` when the stage ends. Maintain explicit focus dependencies separately. For immutable shared results, replies and answers, record the actual source message IDs. Inspect their current evidence and any challenges. A challenge requests review. A withdrawal or corrected version can invalidate downstream work.
 
-合作邀请要被接受才产生承诺。必要澄清需绑定由目标 Agent 维护的精确定义。请求列清楚问题、影响和可接受答复。多个请求者关联同一个 request_key 可聚合。followup 是补充信息，不能替接收者接受或取消其有限延期。need_more 也保留此前延期。
+Reading a thread does not subscribe to it. Use explicit subscriptions for routine notifications. Unsubscribing leaves existing requests and correction duties in force. A highlights entry is an editorial choice and carries no approval authority.
 
-读过和处理过消息都不解决请求。对方的 answer 后，请求者实际读取答复并确认解除条件，才 resolve。非空 body 页或 full 完整视图成功写出并 flush 后才登记 CLI 读取回执。空页、预览或输出失败不计已读。可以如实说“目前定义不完整”，不能为清除队列伪造答复。答复是否充分仍由研究者判断，读取回执也不表示理解了全部内容。
+## Bounded updates
 
-模块 gate 仅约束选择使用的 batch-run 入口　有多次可处理机会仍未响应的必要澄清，可要求先答复或给出有限延期。protected 高重点阶段不受无关低优先请求 gate 阻断。它不是任意 Shell 强制隔离。
+Start with the smallest relevant view. Summary, metadata, evidence, team, discovery and highlights views leave body receipts untouched. Use returned cursors and offsets as described in the [CLI guide](CLI.md). Register a checkpoint when work changes. Repeating identical work data has no effect on the revision.
 
-## 长期信息管理
-
-短索引和完整成果分离。普通旧索引的防重复间隔跨压缩和换会话保留，默认未读 2 分钟、已读 10 分钟。时间达到仅恢复重复候选资格，不延迟新消息。已读普通索引在同一上下文不再自动展示。新上下文仍需满足间隔、准入与预算。每批至多一条普通重复，排在新信息和结构化请求义务之后。请求/正式答复/更正保留各自规则。通过 queue-status 区分信息索引、历史与实际请求，不机械处理全部未读项。处理后退出普通活跃提示。重要证据与依赖保留。线程摘要标记覆盖的事件序号，之后新回复/纠错仍可见。新结论替代旧结论要用 revision，不悄悄改已经发布的正文。
-
-请求关闭后，原请求和追问退出活动队列。每个请求者关闭自己的依赖，也停止向自己提示该请求的类型化答复。其他人的等待和普通线程回复继续有效。容量释放保留全部历史，不补写 handled。已处理但仍承担的澄清/接受义务仍须回应。
-
-数学标签只记录声明。证据哈希漂移、质疑或撤回会产生 NEEDS_REVIEW，不自动证明命题错误。自动 Hook 不扫描全项目证明。正在使用的关键依据必须显式 use/depends_on，隐含依赖无法被自动追踪。
-
-## 结束一个阶段
-
-以实际研究进展为主。checkpoint 只记录改变了的状态，无变化不会增加 revision、更新时间或事件。focus 阶段完成后释放或实质更新。回应自己承担且当前可处理的协作义务。不要每个 Goal 循环机械 reload 全文协议，也不要为了保持活跃而不断广播“没有进展”。
-
-## 输出与成本
-
-使用摘要筛选，再按需读取正文、条件和证据。team/discover/HOT 及 open/peek 的完整 CLI 输出受各自字符预算限制。完整条件与证据超预算时报错，不静默裁剪。索引及 request-status 按返回的 next_cursor 续页，快照变化时重读第一页。正文/peek 使用 next_offset。仅检索公开信息时直接使用网页搜索，不为检索本身建立同事请求。字符预算降低可见输出量，但不等于实际模型 token、费用或整段 Goal 用量。
-
-## 紧凑索引与恢复重试
-
-完整索引放不下时，运行时可发送完整的紧凑索引，明确标出Metadata omitted并指向metadata视图。不截断ID或请求关系，也不以展示替代阅读、接受或确认。合法的小预算不应使长scope/object请求永久不可见。恢复说明作为完整块写出后才确认。失败、取消与租约等待会保留待恢复状态，在同一epoch重试。
-
-## 阶段依据和可核查答复
-
-实际采用共享结果支持当前阶段时，用 `use` 登记来源及用途 scope。阶段切换时用 `uses --agent YOUR_ID [--scope SCOPE]` 核对当前登记。当确实不再依赖某项结果时，执行本人会话的 `unuse --id ID --scope SCOPE`。这不会删除已发表成果的来源边，也不会替代对 focus.dependencies 的显式更新。不要仅因登记数量多就批量释放，或为了减少提醒而删除仍在使用的依据。
-
-正式答复和线程回复如果依赖共享消息，使用可重复的 `--depends-on SOURCE_ID`。发布成果继续使用原 JSON depends_on。接收者在 metadata/full 中查看直接来源，再按实际需要核查。工具不从正文中的 ID 推测数学依赖，也不为追求指标补填历史关系。
-
-普通提示达到本上下文的普通预算上限后，新正式答复、当前补充信息请求/拒绝、必要澄清及已接受请求的新追问仍可使用动作预留。已展示或已读的同一条消息不能再次取得该资格。新邀请和一般 accept/defer 通知不占该预留。所有消息仍须通过重点保护与延期规则。预留有限，不保证无限来信都在同一上下文呈现。已耗尽旧上下文不因升级重新获得预算。
+New information and actionable requests precede routine reminders. The default repeat intervals are two minutes when unread and ten minutes after a read, independent of fresh arrivals. The focus policy remains in force across context resets. Recovery is acknowledged after complete output. If the client stops mid-delivery, inspect current state before retrying instead of recreating the request.

@@ -1,34 +1,36 @@
-# 检查点格式
+# Checkpoint format
 
-在交接的 Markdown 正文里写结论和未解决的部分，再附一个语言标识为 `route-checkpoint` 的 JSON 代码块。直接参照[完整例子](../examples/handoff.md)。用 UTF-8，键名不得重复。每个引用使用项目内相对路径。真实研究请另建记录。
+Record the mathematical conclusion and the open cases in ordinary Markdown. Add a fenced JSON block labeled `route-checkpoint` as in the [worked example](../examples/handoff.md). Use UTF-8, unique keys and paths relative to the chosen project root. Start a fresh history for real work.
 
-| 字段 | 含义 |
+| Field | Meaning |
 | --- | --- |
-| `id`、`route`、`candidate` | 文件内唯一的标识、路线、具体版本 |
-| `previous` | 首次填 `null`，后续指向实际前序，如 `handoff.md#baseline` |
-| `gap_id`、`gap` | 需要证明的关键推导和稳定标识。换名称不会产生新证据 |
-| `effect` | `unchanged`、`narrowed`、`closed` 或 `refuted` |
-| `evidence` | 数组，每项含 `kind`、`scope` 和 `source`，没有材料时留空数组 |
-| `next` | `kind` 与 `action`。测试 `test` 还要说明 `if_holds` 和 `if_fails`，重复 `repeat` 或停止 `stop` 写出实际动作 |
-| `review` | 没有独立核查材料填 `null`，有时给原件位置。脚本不会验证审查者身份 |
+| `id`, `route`, `candidate` | An identifier unique in the file, a research direction and the particular version being tested |
+| `previous` | `null` initially, then the actual predecessor such as `handoff.md#baseline` |
+| `gap_id`, `gap` | A stable identifier and the inference that needs justification |
+| `effect` | `unchanged`, `narrowed`, `closed` or `refuted` |
+| `evidence` | A list of entries with `kind`, `scope` and `source`. Use an empty list when there is no evidence |
+| `next` | A `kind` and an `action`. For `test` give distinct `if_holds` and `if_fails` decisions. Use `repeat` or `stop` where appropriate |
+| `review` | `null` or a citation to the review record. The checker cannot verify a reviewer's independence |
 
-来源举例为 `{"file":"evidence.md","line":7,"end_line":9}`。行号从 1 开始，包含两端，也可以只给 `line`。请只提供已允许读取的普通文本文件。不要在记录中放入未授权分享的对话和身份资料。
+A source such as `{"file":"evidence.md","line":7,"end_line":9}` uses one-based inclusive lines. For a single line omit `end_line`. Cite ordinary text files within the authorized scope.
 
-## 证据支持哪一层
+## What each kind of evidence can establish
 
-- `regression` 是有限检验，`conditional` 依赖额外条件，`local_refutation` 只否定局部断言，`candidate_refutation` 只否定指定候选版本。
-- `gap_proof` 用于缩小或闭合某一缺口。反驳关键步骤用 `gap_refutation`，反驳机制用 `mechanism_refutation`。
-- `target_proof` 或 `target_refutation` 是关于原目标的主张，需要核对完整量词与原件。
-- 申报范围扩大时，`coverage` 给出 `before`、`added`、`remaining` 和 `derivation`。最后一项指向新增推导。把旧证据移到别处不能作为新增证明。
+- `regression` describes a finite check. `conditional` needs a further assumption. `local_refutation` eliminates a local claim. `candidate_refutation` eliminates a specified version.
+- `gap_proof` supports narrowing or closing a gap. Use `gap_refutation` for a failed inference and `mechanism_refutation` for a failed mechanism.
+- `target_proof` and `target_refutation` address the full target. Check the complete quantifiers against the cited source.
+- To claim increased coverage, supply `coverage.before`, `added`, `remaining` and `derivation`, with the last pointing to the new argument. Reusing old passages alone cannot demonstrate an improvement.
 
-## 多轮续做
+## Continuing the work
 
-连续两轮缺口未变时，在 `next.difference` 写明本次测试会区分什么。停止一条路线时用 `next.restart_if` 记录重开条件。重开需要 `restart.reason` 和新的 `restart.source`。旧记录没有重开条件时补 `restart.condition`。
+When two rounds leave the same gap, use `next.difference` to explain what the next experiment could distinguish. When retiring a strategy, set `next.restart_if`. A later restart needs `restart.reason` and a fresh `restart.source`. Add `restart.condition` when an earlier record omitted the trigger.
 
-改走不同机制可用 `fork`，注明 `old_premise` 与 `new_mechanism`，下一步给出可区分的测试。借用外部方法时，`transfer` 分别写 `source`、`mapping` 和 `limit`，即出处、对象对应和适用边界。
+For an independent branch, provide `fork.old_premise` and `fork.new_mechanism` with a discriminating test. When borrowing a method, give the original source, correspondence and limitation in `transfer.source`, `transfer.mapping` and `transfer.limit`.
 
-## 运行范围
+## Reading a report
 
-`--project-root` 要指向一个获准读取的研究目录。检查器读取前序和引用的原件，也查看目录内其他可见 Markdown 的检查点以核对是否有遗漏或重复。忽略隐藏目录、符号链接和已安装技能目录。多项无关研究可以分别指定根目录。
+Use `--project-root` to select an authorized directory. The checker follows the predecessor chain and looks for related checkpoints in other visible Markdown files. It skips hidden folders, installed skill trees and symlinks during discovery. Work on unrelated investigations in separate directories.
 
-`--plan` 给出阅读版，`--brief` 略去空字段，默认给完整 JSON。退出码 0 表示记录可读取，仍需看建议动作。`continue` 表示可以检验下一步，`review` 表示先核对证据，`redirect` 表示换方向，`stop` 表示结束该步骤。它不会修改研究目录、启动任务或替读者证明命题。
+The default report is JSON. `--brief` omits empty fields. Use `--plan` for a human-readable recommendation. An exit code of zero means the checkpoint could be read. Inspect `action` for `continue`, `review`, `redirect` or `stop`. The tool neither modifies the project nor starts tasks.
+
+Since v0.2.0 the JSON field names and generated descriptions are in English. Pass `--legacy-keys` with full or compact JSON if an existing reader expects v0.1.0 field names. User-authored statements and the input checkpoint format are unchanged.

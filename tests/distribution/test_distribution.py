@@ -96,7 +96,7 @@ class Packaging(unittest.TestCase):
                 skills.safe_file(ROOT, p)
 
     def test_root_links(self):
-        for file in ("README.md", "README.en.md", "THIRD_PARTY.md"):
+        for file in ("README.md", "README.en.md", "README.zh-CN.md", "THIRD_PARTY.md"):
             for link in skills.markdown_links((ROOT / file).read_text(encoding="utf-8")):
                 if not link.startswith(("https://", "#")):
                     self.assertTrue((ROOT / link.split("#")[0]).exists(), (file, link))

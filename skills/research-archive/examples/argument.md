@@ -1,3 +1,3 @@
-# 为什么能选同一个时间
+# Why the latest start works
 
-记最晚的左端点为 t。每个区间的左端点至多为 t。因为它与起点为 t 的区间相交，右端点至少为 t。两个端点均属于区间，所以每个区间都含 t。
+Let t be the greatest left endpoint. Each interval starts at or before t. It meets an interval starting at t and must therefore end at or after t. Since the intervals are closed, each contains t.

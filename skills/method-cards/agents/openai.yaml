@@ -1,4 +1,4 @@
 interface:
-  display_name: "方法卡片"
-  short_description: "Find, write and revise reusable Markdown method cards"
-  default_prompt: "用 $method-cards 从已有论证提炼方法卡，先给出草稿和适用边界。"
+  display_name: "Method Cards"
+  short_description: "Find, draft and revise reusable Markdown method cards"
+  default_prompt: "Use $method-cards to draft a reusable technique from this proof and explain its limits."

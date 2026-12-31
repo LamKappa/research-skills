@@ -1,11 +1,11 @@
-# 三门课能否约到同一个时段
+# Can all groups meet at the same time?
 
-给定有限个非空时间集合。希望从两两相交和可识别的附加结构推出存在共同时间，并能给出一个见证。
+Given finitely many nonempty availability sets, identify conditions under which pairwise intersection yields a common time and construct a witness.
 
-三门课分别在 {1, 2}、{2, 3}、{1, 3} 有空。三个两两交集依次可取 2、3、1，全体交集为空。两门课不可能构成这个反例。
+The three groups have availability {1, 2}, {2, 3} and {1, 3}. Their pairs can meet at 2, 3 and 1 respectively, but all three have empty intersection. Two groups alone cannot give this counterexample.
 
-一个可检查的附加条件是每个时间集合在同一时间轴上都是非空有界闭区间，且至少有一门课。
+A checkable extra condition is that every set is a nonempty closed bounded interval on the same time axis. There must be at least one group.
 
-取所有左端点中的最大值 t。任一区间都与从 t 开始的那个区间相交，因此它的右端点至少为 t。按定义它的左端点至多为 t，由闭性可知它包含 t。故所有区间都包含 t。
+Let t be the largest left endpoint. Each interval intersects one starting at t, so its right endpoint is at least t. Its own left endpoint is at most t. Closedness puts t in every interval.
 
-不连续的集合可能有公共时段，也可能没有。上述证明只给出一类充分条件。
+Disconnected sets may or may not admit a common time. The construction above supplies one sufficient condition.

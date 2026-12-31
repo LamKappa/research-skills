@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""独立复查检查点规则与随包的跨领域示例。"""
+"""Check checkpoint rules against synthetic research records."""
 
 import json
 import shutil
@@ -48,7 +48,7 @@ class DecisionReplay(unittest.TestCase):
         command = [sys.executable, "-B", check_route.__file__, "--project-root", str(self.root)]
         result = subprocess.run([*command, "log.md#scratch"], cwd=self.root.parent, check=True,
                                 capture_output=True, encoding="utf-8")
-        self.assertEqual(json.loads(result.stdout)["检查点"], "log.md#scratch")
+        self.assertEqual(json.loads(result.stdout)["checkpoint"], "log.md#scratch")
         (self.root.parent / "outside.md").write_text("其他项目的原件\n", encoding="utf-8")
         record = self.point("bad", review={"file": "../outside.md", "line": 1})
         with self.assertRaises(ValueError):
@@ -82,19 +82,19 @@ class DecisionReplay(unittest.TestCase):
         result = subprocess.run([sys.executable, "-B", str(script), "--project-root", str(self.root), "--plan", "handoff.md#live"],
                                 cwd=self.root, capture_output=True, encoding="utf-8")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("教学示例与实际研究", result.stderr)
+        self.assertIn("example and project", result.stderr)
 
     def test_refuted_gap_stops_this_inference(self):
         result = self.assess(self.point("a", effect="refuted", evidence=self.evidence("gap_refutation")))
-        self.assertEqual(result["路线判定"], "停用被反驳的关键推导")
-        self.assertIsNone(result["原命题主张"])
-        self.assertIsNone(result["冻结候选处置"])
+        self.assertEqual(result["decision"], "Stop relying on the refuted inference")
+        self.assertIsNone(result["target_claim"])
+        self.assertIsNone(result["candidate_status"])
 
     def test_closed_gap_moves_to_the_next_obligation(self):
         first = self.point("a", effect="closed", evidence=self.evidence("gap_proof"))
-        self.assertEqual(self.assess(first)["路线判定"], "关键推导已报闭合，核对证明衔接")
-        self.assertEqual(self.assess(first, self.point("b", "a", gap_id="cost"))["路线判定"], "继续检验关键推导")
-        self.assertNotEqual(self.assess(first, self.point("b", "a"))["路线判定"], "继续检验关键推导")
+        self.assertEqual(self.assess(first)["decision"], "The gap is reported closed. Check how the proof fits together")
+        self.assertEqual(self.assess(first, self.point("b", "a", gap_id="cost"))["decision"], "Continue testing the key inference")
+        self.assertNotEqual(self.assess(first, self.point("b", "a"))["decision"], "Continue testing the key inference")
 
     def test_conditional_result_and_external_analogy_cannot_close_gap(self):
         transfer = {"source": "原论文 §3", "mapping": "开设费对应共享物料", "limit": "尚缺联合报价"}
@@ -104,8 +104,8 @@ class DecisionReplay(unittest.TestCase):
         coverage = {"before": "单项输入", "added": "所有森林输入", "remaining": "含环输入",
                     "derivation": self.source}
         done = self.assess(self.point("a", effect="narrowed", evidence=self.evidence("gap_proof"), coverage=coverage))
-        self.assertEqual(done["关键缺口影响"], "narrowed")
-        self.assertIsNone(done["原命题主张"])
+        self.assertEqual(done["effect"], "narrowed")
+        self.assertIsNone(done["target_claim"])
 
     def test_gap_and_target_claims_must_be_consistent(self):
         for effect, kinds in (("unchanged", ["gap_refutation"]), ("refuted", ["gap_refutation", "gap_proof"]),
@@ -118,21 +118,21 @@ class DecisionReplay(unittest.TestCase):
         refutation = self.point("b", "a", effect="refuted", evidence=self.evidence("gap_refutation"))
         for records in ((proof, refutation), (proof, refutation, self.point("c", "b"))):
             result = self.assess(*records)
-            self.assertEqual(result["路线判定"], "同一推导前后结论冲突，核对两份原件")
-            evidence = result["本轮证据"] + result["前序争议证据"]
+            self.assertEqual(result["decision"], "Conflicting conclusions for this inference. Check both sources")
+            evidence = result["evidence"] + result["disputed_evidence"]
             self.assertEqual({item["kind"] for item in evidence}, {"gap_proof", "gap_refutation"})
 
     def test_stalled_test_needs_a_discriminating_reason(self):
         first, second = self.point("a"), self.point("b", "a")
-        self.assertEqual(self.assess(first, second)["路线判定"], "待说明本次检验会改变哪项决定")
+        self.assertEqual(self.assess(first, second)["decision"], "Explain which decision this test can change")
         second["next"]["difference"] = "上轮只提出检验，尚未核对原边上的联合连通性"
-        self.assertEqual(self.assess(first, second)["路线判定"], "继续检验关键推导")
+        self.assertEqual(self.assess(first, second)["decision"], "Continue testing the key inference")
 
     def test_version_or_display_name_does_not_reset_stagnation(self):
         next_step = {"kind": "repeat", "action": "再换参数", "restart_if": "出现联合计价的新依据"}
         first = self.point("a")
         second = self.point("b", "a", candidate="版本二", route="新称呼", next=next_step)
-        self.assertEqual(self.assess(first, second)["路线判定"], "归档重复停滞的路线")
+        self.assertEqual(self.assess(first, second)["decision"], "Retire the stalled strategy")
         with self.assertRaises(ValueError):
             self.assess(first, dict(second, gap_id="renamed"))
 
@@ -142,13 +142,13 @@ class DecisionReplay(unittest.TestCase):
         second = self.point("b", "a", candidate="版本二")
         third = self.point("c", "b", candidate="版本三")
         stopped = self.assess(first, second, third)
-        self.assertEqual(stopped["路线判定"], "维持归档，先核对重启条件")
-        self.assertEqual(stopped["重启所据条件"], "发现成组释放见证")
+        self.assertEqual(stopped["decision"], "Keep the strategy on hold until the restart condition is met")
+        self.assertEqual(stopped["restart_condition"], "发现成组释放见证")
         third.update(gap_id="collective", restart={"reason": "本轮新增整组见证", "source": {"file": "proof.md", "line": 2}})
         result = self.assess(first, second, third)
-        self.assertEqual(result["路线判定"], "继续检验关键推导")
-        self.assertEqual(result["重启所据条件"], first["next"]["restart_if"])
-        self.assertEqual(result["独立核验"], "待核验")
+        self.assertEqual(result["decision"], "Continue testing the key inference")
+        self.assertEqual(result["restart_condition"], first["next"]["restart_if"])
+        self.assertEqual(result["review_status"], "Awaiting review")
         third["restart"]["source"]["line"] = 3
         with self.assertRaises(ValueError):
             self.assess(first, second, third)
@@ -163,20 +163,20 @@ class DecisionReplay(unittest.TestCase):
     def test_frozen_counterexample_stays_with_its_version(self):
         first = self.point("a", evidence=self.evidence("candidate_refutation"))
         later = self.assess(first, self.point("b", "a"))
-        self.assertTrue(later["冻结候选处置"])
-        self.assertEqual(later["沿用的候选反证"], first["evidence"])
-        self.assertIsNone(self.assess(first, self.point("b", "a", candidate="版本二"))["冻结候选处置"])
+        self.assertTrue(later["candidate_status"])
+        self.assertEqual(later["prior_candidate_refutations"], first["evidence"])
+        self.assertIsNone(self.assess(first, self.point("b", "a", candidate="版本二"))["candidate_status"])
 
     def test_new_source_line_and_receipt_are_checked(self):
         first = self.point("a", evidence=self.evidence("target_proof"))
         result = self.assess(first)
-        self.assertEqual(result["独立核验"], "待核验")
-        self.assertEqual(result["路线判定"], "核验覆盖原目标的主张及其量词")
+        self.assertEqual(result["review_status"], "Awaiting review")
+        self.assertEqual(result["decision"], "Check the claim and its quantifiers against the original goal")
         first["review"] = {"file": "proof.md", "line": 3}
         with self.assertRaises(ValueError):
             self.assess(first)
         first["review"]["line"] = 2
-        self.assertIn("回执", self.assess(first)["独立核验"])
+        self.assertIn("Review attached", self.assess(first)["review_status"])
 
 
 if __name__ == "__main__":

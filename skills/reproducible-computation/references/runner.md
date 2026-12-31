@@ -1,31 +1,33 @@
-# 分段工具
+# Block runner
 
-使用 macOS 或 Linux、Python 3.11 及以上。运行者自行检查要执行的程序和核对器。脚本有当前用户的系统权限。临时工作目录、最小环境和 Python 隔离模式不能阻止不可信代码访问网络或其他文件。
+Use Python 3.11 or newer on macOS or Linux. Review both programs before execution. They run with the user's system permissions. A temporary directory, reduced environment and isolated Python interpreter do not prevent untrusted code from using the network or other files.
 
-## 一段怎么写
+## Program contract
 
-每段在独立进程里运行一份可信的单文件 Python 脚本，从标准输入读取一个 JSON 对象，向标准输出写一个 JSON 值。脚本只依赖 Python 标准库。不要启动后台任务或写外部文件。程序可从上次完成的分段继续，需要保证同一输入及边界的计算可重复。原始输入应保留随机种子或算法所需的其他确定性参数。
+Each block runs a trusted single-file Python program in a separate process. It reads one JSON object from standard input and prints one JSON value to standard output. Use the standard library only. Avoid background tasks and external writes. Include random seeds and other necessary parameters in the input so a block can be reproduced from its bounds.
 
 ```json
 {"start": 1, "stop": 301, "input": {"factor": 1}}
 ```
 
-整数边界采用左闭右开。`--size` 是每块长度，最后一块可以较短。`--combine` 的选择如下。
+Integer ranges include `start` and exclude `stop`. The last block may be shorter than `--size`. Choose a reduction with `--combine`.
 
-- `sum-int` 只接受 JSON 整数，布尔值和浮点数都会被拒绝。
-- `sum-rational` 接受形如 `"7/12"`、`"-5"` 的字符串，分母为正整数，用有理数精确相加。
-- `collect` 按区间顺序保留各块 JSON 值。浮点量是近似值。需要精确保留小数时输出字符串。
+- `sum-int` accepts JSON integers. It rejects booleans and floats.
+- `sum-rational` adds strings such as `"7/12"` and `"-5"` as exact fractions. Denominators must be positive.
+- `collect` keeps the JSON values in range order. Represent decimals as strings when the digits must be exact.
 
-`--checker` 可指定另一份可信的单文件 Python 脚本。它读取整个范围和原始输入，另有 `result` 字段。只有标准输出是 JSON 布尔值 `true` 才通过。核对器与主算法应尽量使用不同推导。程序无法判断两者是否真的独立。
+An optional `--checker` is a second trusted Python file. It receives the whole range, original input and an extra `result` field. It must print the JSON boolean `true`. Prefer a genuinely different derivation. A successful check cannot establish that the two methods are independent.
 
-## 停止与继续
+## Stop and resume
 
-`run` 初次写入一个尚不存在的结果目录。`--limit N` 只执行 N 个新块。`--timeout` 为每个子进程的秒数，默认 120。超过时限或报错时已完成的块仍可核查。`--resume` 必须再次明确给出原程序、输入、区间、合并方式和可选核对器。运行时、脚本、输入或计划变化时，另建输出目录，旧目录保留。
+`run` creates a new output directory. `--limit N` processes at most N new blocks. `--timeout` sets a per-process limit in seconds, 120 by default. Completed blocks remain available after errors or timeouts.
 
-`plan.json` 记录范围、合并方式、程序、输入、核对器、解释器与执行工具的摘要。每份 `block-*.json` 记录编号、边界和结果。汇总时检查顺序、断档、摘要与末段边界。`result.json` 在全部块完成且所选核对器通过后才写入。运行中断后残留的 `.saving-` 临时文件不会被当作已完成的块。
+When resuming, explicitly supply `--resume` with the original program, input, range, block size, reduction and optional checker. A change to the program, input, runtime or plan requires a new output location. Preserve old records when investigating a mismatch.
 
-`verify --out DIR` 检查记录与分段结果的一致性。指定 `--plan` 可以核对此前保存的计划摘要。`check` 反映运行时记录的核对器结果。摘要不认证发布者，复算还需保留原程序、输入和实际使用的环境。工具没有打包解释器、外部依赖、硬件状态或操作系统镜像。
+`plan.json` identifies the range, reduction, programs, input, interpreter and runner. Each `block-*.json` stores its index, bounds and value. The final summary checks the order, gaps, digests and last endpoint. The runner writes `result.json` only after every block completes and any supplied checker passes. An orphaned `.saving-` file does not count toward coverage.
 
-## 输出与限制
+`verify --out DIR` reconstructs the summary from stored results. Optionally pass a previous `--plan` digest. The `check` field reflects the recorded checker outcome. Keep the original input, software and environment to repeat the computation. Digests cannot authenticate the publisher.
 
-退出码 0 表示有完整汇总，3 表示只有部分记录，2 表示需要处理输入、执行或核验错误。每个源文件、输入或单块输出上限为 2 MiB，合计结果上限 64 MiB，每次计划至多 10,000 个非空块。输出超过 4 KiB 时摘要指向 `result.json`。运行记录含实际结果，只在获准位置保存。
+## Limits and exit status
+
+Exit code 0 means a final summary exists. Code 3 indicates partial work. Code 2 indicates an input, execution or verification error. Source files, the input and individual block results are limited to 2 MiB each. Combined block values are limited to 64 MiB, with at most 10,000 nonempty blocks. For results above 4 KiB the report points to `result.json`. Keep actual results in an approved location.

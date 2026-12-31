@@ -1,78 +1,78 @@
-# 从每一对的见证到同一个见证
+# From one witness per pair to a shared witness
 
-[证据](evidence.md)使用合成的日程。比较时留意被排除的是哪条推导。
+Read the [evidence](evidence.md). Which inference fails, and what can still be shown with a stronger hypothesis?
 
-## 先尝试最便宜的判据
+## Try a simple criterion
 
 ```route-checkpoint
 {
   "id": "baseline",
-  "route": "确定共同可用时段",
-  "candidate": "检查所有两两交集",
+  "route": "Find a common meeting time",
+  "candidate": "Check every pair for an intersection",
   "previous": null,
   "gap_id": "pairwise-suffices",
-  "gap": "不同对的见证能否总是替换为同一个时段？",
+  "gap": "Can the times chosen for different pairs always be replaced by one time?",
   "effect": "unchanged",
   "evidence": [],
   "next": {
     "kind": "test",
-    "action": "构造三门课，每对共享不同的一个时段。",
-    "if_holds": "检查见证是否依赖可选时段的连续性。",
-    "if_fails": "放弃把两两相交当作一般充分条件。"
+    "action": "Give three groups one distinct shared time per pair and check the full intersection.",
+    "if_holds": "Examine whether the witness depends on continuous availability.",
+    "if_fails": "Drop the general pairwise criterion."
   },
   "review": null
 }
 ```
 
-## 三门课给出反例
+## Three groups refute the rule
 
 ```route-checkpoint
 {
   "id": "sets",
-  "route": "确定共同可用时段",
-  "candidate": "检查所有两两交集",
+  "route": "Find a common meeting time",
+  "candidate": "Check every pair for an intersection",
   "previous": "handoff.md#baseline",
   "gap_id": "pairwise-suffices",
-  "gap": "不同对的见证能否总是替换为同一个时段？",
+  "gap": "Can the times chosen for different pairs always be replaced by one time?",
   "effect": "refuted",
   "evidence": [
-    {"kind": "mechanism_refutation", "scope": "仅凭两两相交无法保证任意集合的公共交非空。", "source": {"file": "evidence.md", "line": 5}}
+    {"kind": "mechanism_refutation", "scope": "Pairwise intersections do not imply a common point for arbitrary sets.", "source": {"file": "evidence.md", "line": 5}}
   ],
   "next": {
     "kind": "stop",
-    "action": "停用无附加条件的推导。",
-    "restart_if": "给出可以事先检查的集合结构，并证明能构造同一个见证。"
+    "action": "Drop the unconditional inference.",
+    "restart_if": "Identify a checkable family structure that comes with a proof and a common witness."
   },
   "review": null
 }
 ```
 
-## 在闭区间上找回构造
+## Recover a construction on closed intervals
 
 ```route-checkpoint
 {
   "id": "intervals",
-  "route": "确定共同可用时段",
-  "candidate": "取最晚左端点",
+  "route": "Find a common meeting time",
+  "candidate": "Take the latest start",
   "previous": "handoff.md#sets",
   "gap_id": "common-witness",
-  "gap": "哪些有附加结构的集合族可以直接构造公共交点？",
-  "restart": {"reason": "区间性可识别，最晚左端点给出共同见证。", "source": {"file": "evidence.md", "line": 7, "end_line": 9}},
+  "gap": "Which structured families admit a direct construction of a common point?",
+  "restart": {"reason": "Interval structure can be checked and the latest start gives a witness.", "source": {"file": "evidence.md", "line": 7, "end_line": 9}},
   "effect": "narrowed",
   "coverage": {
-    "before": "任意集合的无条件推导已经被反驳。",
-    "added": "有限非空族中每个集合都是同一时间轴上的非空有界闭区间，任意两个相交。",
-    "remaining": "不连续集合仍需其他结构或检验。",
+    "before": "The unconditional inference for arbitrary sets was refuted.",
+    "added": "A finite nonempty family of pairwise intersecting nonempty closed bounded intervals on a line.",
+    "remaining": "Disconnected sets still require another condition or test.",
     "derivation": {"file": "evidence.md", "line": 7, "end_line": 9}
   },
   "evidence": [
-    {"kind": "gap_proof", "scope": "给出闭区间情形的一般构造。", "source": {"file": "evidence.md", "line": 9}}
+    {"kind": "gap_proof", "scope": "The construction covers every family satisfying the interval hypothesis.", "source": {"file": "evidence.md", "line": 9}}
   ],
   "next": {
     "kind": "test",
-    "action": "让一门课的可用集合分成两个分离的区间，检查最晚左端点是否仍可用。",
-    "if_holds": "比较哪些分段情形能沿用端点构造。",
-    "if_fails": "保留单区间构造，另找处理分段的判据。"
+    "action": "Allow one group to use two disjoint intervals and check whether the latest start still works.",
+    "if_holds": "Find the split cases covered by the same construction.",
+    "if_fails": "Keep the single-interval result and look for a different rule for split availability."
   },
   "review": null
 }

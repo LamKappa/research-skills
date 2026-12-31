@@ -42,7 +42,7 @@ class Cards(unittest.TestCase):
     def test_explicit_root_and_demo_are_disjoint(self):
         data = json.loads(self.run_cli("--library", self.root, "--term", "DO-NOT-READ").stdout)
         self.assertEqual(data["matched"], 0)
-        demo = self.run_cli("--demo", "--term", "共同选择")
+        demo = self.run_cli("--demo", "--term", "common time")
         self.assertEqual(demo.returncode, 0)
         self.assertEqual(json.loads(demo.stdout)["matched"], 2)
         self.assertNotIn(str(self.temp), demo.stdout)

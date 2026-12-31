@@ -47,18 +47,18 @@ class WatchFormatTests(unittest.TestCase):
         request = {'id': 'r-test', 'target': 'd', 'state': 'response_proposed',
                    'waiters': [{'agent': 'a', 'resolved_at': 123, 'resolution': 'cancelled: no longer needed'}]}
         output = '\n'.join(watch.request_detail(request, raw, 100))
-        self.assertIn('等待已关闭', output)
-        self.assertNotIn('已确认解除', output)
+        self.assertIn('Wait closed', output)
+        self.assertNotIn('Confirmed resolved', output)
 
     def test_empty_need_and_open_focus_are_not_mislabelled(self):
         snapshot = watch.Snapshot.parse(envelope())
         person = {'id': 'peer', 'work': {'needs': []}, 'focus': None}
         output = '\n'.join(watch.agent_detail(person, snapshot, 100))
-        self.assertIn('需要：当前无需求', output)
-        self.assertNotIn('接收端为重点保护', output)
+        self.assertIn('Needs  No current needs', output)
+        self.assertNotIn('Protected focus blocks new work', output)
         output = '\n'.join(watch.agent_detail({'id': 'peer', 'work': {}}, snapshot, 100))
-        self.assertIn('需要：未登记', output)
-        self.assertIn('记录总数', '\n'.join(watch.header(snapshot, set(), 160)))
+        self.assertIn('Needs  Unspecified', output)
+        self.assertIn('Total records', '\n'.join(watch.header(snapshot, set(), 160)))
 
     def test_metadata_default_and_explicit_body_request(self):
         client = watch.Client(Path('/tmp/watch-fixture'), 20, 1)
@@ -112,12 +112,12 @@ class WatchProcessTests(unittest.TestCase):
     def test_oversize_query_is_stopped_before_unbounded_capture(self):
         self.program("while True:\n os.write(1,b'x'*65536)\n")
         client = watch.Client(self.root, 20, 2); client.MAX_OUTPUT = 4096
-        with self.assertRaisesRegex(watch.ViewError, '超过上限'): client.call('observe')
+        with self.assertRaisesRegex(watch.ViewError, 'exceeds the limit'): client.call('observe')
         self.assert_reaped()
     def test_query_timeout_reaps_own_subprocess(self):
         self.program('time.sleep(30)\n')
         client = watch.Client(self.root, 20, .2)
-        with self.assertRaisesRegex(watch.ViewError, '超过'): client.call('observe')
+        with self.assertRaisesRegex(watch.ViewError, 'exceeded'): client.call('observe')
         self.assert_reaped()
 
 
@@ -195,7 +195,7 @@ class WatchIntegrationTests(ProjectCase):
                 observed.extend(chunk)
                 self.assertLess(len(observed), 1048576)
         try:
-            wait_for('事件观察开始'.encode())
+            wait_for('Watching events'.encode())
             mid = self.publish(title='New watched event', to={'b': 'test'})['id']
             expected = '\n'.join(self.e.db.iterdump())
             wait_for(mid.encode())

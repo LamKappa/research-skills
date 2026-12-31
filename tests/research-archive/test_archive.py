@@ -80,7 +80,7 @@ class Archive(unittest.TestCase):
         self.assertEqual(arch.view(self.db, "verify")["objects"], 1)
         current = arch.view(self.db, "resume", topic="meetings")
         self.assertEqual([r["id"] for r in current["records"]], ["fix", "rev"])
-        self.assertEqual(arch.view(self.db, "find", query="两两相交")["found"], 3)
+        self.assertEqual(arch.view(self.db, "find", query="pairwise intersection")["found"], 3)
         with self.assertRaises(arch.Invalid):
             self.record("another", kind="correction", replaces="meeting-01")
         with self.assertRaises(arch.Invalid):

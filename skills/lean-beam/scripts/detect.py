@@ -350,7 +350,7 @@ def detect(args):
         flags = from_help(help_text)
         report.update(guide="cli-help", sync_args=flags)
         guide = (SKILL / "references" / "compatibility.md").read_text(encoding="utf-8")
-        guide = "本次检测到的完整诊断参数为 `" + " ".join(flags) + "`。\n\n" + guide
+        guide = "Use these arguments for full diagnostics on this CLI session within the selected project\n\n`" + " ".join(flags) + "`\n\n" + guide
     return report, guide
 
 

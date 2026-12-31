@@ -1,18 +1,23 @@
 [project]
-name="Document collaboration — new project"
-goal_ref="GOAL.md"
+name = "Writing and review"
+goal_ref = "GOAL.md"
+
 [[agents]]
-id="author"
-role="撰写正文并维护文档结构"
+id = "author"
+role = "Draft the text and maintain document structure."
+
 [[agents]]
-id="reviewer"
-role="独立检查论证和表达的一致性"
+id = "reviewer"
+role = "Check that the argument and terminology are consistent."
+
 [[agents]]
-id="fact-checker"
-role="核对引用与事实证据"
+id = "fact-checker"
+role = "Verify facts and citations."
+
 [modules]
-knowledge=false
-hot=false
-gate=false
+knowledge = false
+hot = false
+gate = false
+
 [policy]
-fanout=2
+fanout = 2

@@ -1,44 +1,44 @@
-# 项目与工具链
+# Discover the project's Lean and Beam installation
 
-把 `DETECT` 设为本技能的 `scripts/detect.py` 路径。检测程序使用 Python 3.11 或以上标准库。工具缺失时仍可按下面的判断顺序检查。
+The helper uses the Python 3.11 standard library. Set `DETECT` to the path of `scripts/detect.py` in this skill. Use the same selection criteria if working manually.
 
-## 自动选择
+## Automatic selection
 
-从 `--project` 指定的文件或目录向上找到最近的 Lake 包及其适用的 `lean-toolchain`，遇到 Git 根就停止。读取项目选择和环境中已有的 Elan 配置。版本覆盖与项目不一致时返回 `check_needed`。优先使用已安装且匹配的 Elan 工具链。没有匹配的目录时，只考虑现有的直接可执行文件，不调用可能下载组件的 Elan 代理。
+Starting at `--project`, locate the nearest Lake package and applicable `lean-toolchain`, stopping at a Git root. Check the existing Elan configuration for overrides. If an override conflicts with the pin, the helper returns `check_needed`. It prefers a matching installed toolchain and avoids invoking Elan proxies that could install software.
 
-程序不会搜索相邻项目或任意运行仓库脚本。默认仅定位。`--probe` 执行所选工具的版本查询和指南查询，不启动服务、修改项目或安装依赖。显式指定的包装命令是可执行代码，请先确认其行为。`--show-paths` 只用于本地诊断，分享输出时去掉个人路径。
+The helper does not search sibling projects or run scripts discovered inside a project automatically. The default mode only locates files. `--probe` queries the chosen executables for version and guide information. It does not start a Beam owner or install dependencies. Explicit wrappers are executable code. Check them before running them. `--show-paths` is for local troubleshooting and can reveal private paths.
 
-## 有明确的项目入口时
+## Explicit installations and project wrappers
 
-已知 SDK 的 `bin` 内含 `lean` 和 `lean-beam`，可以直接指定 SDK 根目录。
+For an existing SDK that contains `bin/lean` and `bin/lean-beam`, supply the SDK root.
 
 ```sh
 python3 -B "$DETECT" --project "$PROJECT" --sdk "$SDK" --probe
 ```
 
-若团队提供可信的项目命令，显式传入固定参数。`--beam-command` 必须放最后，程序按参数数组调用，不解释 shell 语法。相对命令路径按找到的包根解析。下例只是参数示范，实际文件名由项目决定。
+If the project provides a trusted command, specify its executable and fixed arguments. Place `--beam-command` last. The helper runs the argument array directly and resolves relative paths from the selected package root. Substitute the actual project command for the example below.
 
 ```sh
 python3 -B "$DETECT" --project "$PROJECT" --probe --lean "$COMPILER" \
   --beam-command ./bin/tools beam
 ```
 
-版本检查比较项目所锁版本、实际 Lean 编译器和 Beam 内置的 Lean，发布候选与稳定版分开，双方提供构建提交时也检查提交。自定义工具链、nightly 或 stable 等命名选择必须能解析到对应的本地安装。未能解析时核对项目实际的版本选择，避免把同名或近似版本当成兼容。显式包装命令未提供 `--lean` 时，查看 `compiler_checked`。匹配版本只能帮助选择指南，实际工作区是否可用仍需用选定入口核实。
+The checks compare the project pin, the selected compiler and Beam's bundled Lean. Release candidates are distinct from stable releases. When both tools report compiler commits, these must agree as well. Named toolchains such as custom aliases or nightlies need a matching installed identity. If resolution fails, inspect the actual project selector. A wrapper without `--lean` can leave `compiler_checked` false. Version agreement alone does not establish that the workspace loads.
 
 ## MCP
 
-只看当前连接。若要使用辅助分类，可将本次完整工具列表的 `tools` 数组和同次 `beam_version` 的结构化内容分别放在 JSON 的 `tools` 与 `version` 字段，从标准输入交给 `python3 -B "$DETECT" --project . --mcp`。有剩余分页须先读完。分类器不启动服务器，也不发送请求。显示 `native` 时仍需在对应连接上实际读取 `beam_skill`。缺少该工具时，须提供同步、试探和释放工作区三个工具的完整输入声明。检测程序只根据这些声明选择可用字段。MCP 的工作区根、版本和诊断来自该连接，不借用 CLI 的状态。
+Use the actual connection. For an optional local classification, pass a JSON object on standard input to `python3 -B "$DETECT" --project . --mcp`. Put the complete, paginated list of tool definitions in `tools` and the structured result of `beam_version` in `version`. The helper does not start a server or send requests.
 
-## 选择依据
+If the guide is `native`, still call `beam_skill` on that server. If the guide is absent, provide input schemas for synchronization, probing and dropping a workspace. The helper derives supported diagnostic arguments from those schemas. Never substitute CLI state for the live server's project or document version.
 
-原生指南可用时优先使用。只有程序明确报告不认识 `skill` 子命令时才检查 `--help`。读取 `sync` 与 `run-at` 等命令的实际签名，不能通过版本号推断参数。同一个版本标签可能带有不同的接口。仅支持[兼容说明](compatibility.md)中的操作，其他命令继续查所选安装自己的文档。
+## Interpret the result
 
-## 返回值
-
-| 输出 | 接下来做什么 |
+| Status | Next step |
 | --- | --- |
-| `located` | 只定位，尚未运行验证 |
-| `guide_selected` | 读取对应指南，确认工作区和项目版本 |
-| `check_needed` | 检查 `reason`，避免猜测或切换安装 |
+| `located` | Check that the selected installation is trusted before probing |
+| `guide_selected` | Read the selected guide and confirm the actual workspace |
+| `check_needed` | Inspect `reason` and resolve the mismatch before using Beam |
 
-未安装、项目版本冲突、别名无法解析或缺少合适的指南时，保留当前项目，参考[上游安装说明](https://github.com/leanprover/lean-beam/blob/main/docs/SETUP.md)和[Elan 工具链管理](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/)。其他获准的 Lean 工作可以使用项目已有的构建流程。
+When the CLI explicitly reports that `skill` is unknown, the helper checks the signatures printed by `--help`. The [compatibility guide](compatibility.md) covers a conservative subset of operations. Consult the selected installation's own documentation for other commands.
+
+For missing installations, unresolvable aliases or interface conflicts, consult [Beam setup](https://github.com/leanprover/lean-beam/blob/main/docs/SETUP.md) and [Elan toolchain management](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/). Continue any other authorized Lean work with the project's existing build procedure.

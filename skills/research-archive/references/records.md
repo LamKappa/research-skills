@@ -1,48 +1,50 @@
-# 记录与接续
+# Save, retrieve and exchange research records
 
-每个数据库是一个本地 SQLite 文件。只在允许保留证据的私有目录使用，避免同步正在写入的文件。文件没有内置加密。单份记录适合小型材料，每条至多 16 份、合计最多 16 MiB。
+Each archive is a local SQLite file. Keep it in a private location authorized for evidence storage. The file has no built-in encryption. Avoid copying a live database during writes. One entry holds at most 16 evidence files with a combined limit of 16 MiB.
 
-## 写一项记录
+## Draft a record
 
-从[示例 JSON](../examples/sets.json)改写。`id` 和 `topic` 用 1 至 63 个小写英文字母、数字、下划线或连字符，首位为字母或数字。`title` 是简短标题，`claim` 写准确命题或观察，`conditions` 写成立条件，`limits` 写边界和未验证项，`next` 写会改变判断的下一步。没有材料时可提供空 `evidence` 数组。其他时候使用相对于草稿所在目录的文件路径，附件内容会存进数据库。
+Start with the [example JSON](../examples/sets.json). Use 1–63 lowercase letters, digits, underscores or hyphens for `id` and `topic`, starting with a letter or digit. Write a concise `title`, a precise `claim`, the `conditions` it depends on, its `limits` and a concrete `next` step. List `evidence` files relative to the draft's directory, or supply an empty list. The database keeps copies of the actual bytes.
 
-| `kind` | 用途与附加字段 |
+| Kind | Purpose and extra fields |
 | --- | --- |
-| `note`、`attempt`、`handoff` | 笔记、一次尝试、阶段交接。失败的尝试要写明输入与失败点 |
-| `claim`、`counterexample` | 命题与反例，分别注明适用范围和击中的推导 |
-| `correction` | `replaces` 指向同主题的当前记录，原文仍可查 |
-| `review` | `target` 指向同主题记录，`verdict` 取 `supports`、`objects` 或 `inconclusive`，正文交代核查范围 |
-| `received` | 只从 `receive` 建立。外来结论、评审和更正没有本地生效权限 |
+| `note`, `attempt`, `handoff` | A working note, one attempt or a handoff. For a failure include its input and failure point |
+| `claim`, `counterexample` | A claim with its scope, or the precise inference an example refutes |
+| `correction` | `replaces` names a current entry on the same topic. The earlier version remains retrievable |
+| `review` | `target` names an entry on the topic. `verdict` is `supports`, `objects` or `inconclusive`. Describe the evidence examined |
+| `received` | Only created by `receive`. External corrections and assessments remain separate from local decisions |
 
-## 预览、保存和回读
+## Apply the preview and read it back
 
-从技能目录执行。沿用演练创建的 `WORK`。将 `PLAN` 换成对相同草稿、证据和档案核对过的预览摘要。
+Run these commands from the skill directory after creating `WORK` and previewing the example in [the skill](../SKILL.md). Replace `PLAN` with the digest you reviewed for that draft, evidence and archive.
 
 ```sh
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" add examples/sets.json --apply PLAN
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" resume --topic meetings
-python3 -B scripts/archive.py --db "$WORK/notes.sqlite" find '两两相交'
+python3 -B scripts/archive.py --db "$WORK/notes.sqlite" find 'pairwise intersection'
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" show meeting-01
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" verify
 ```
 
-`find` 查询记录字段和文件名，也保留已更正的历史。`resume` 只列尚未被替换的记录。两者均按新到旧返回，一页默认 10 项。若 `more` 为真，把 `next_offset` 用作下一次 `--offset`，并在子命令前指定 `--head HEAD`。原查询与主题应保持不变。遇到版本变化时重读第一页。`show` 检查选中记录的附件，`verify` 检查全库。保留上次的 `head` 可以发现回退。摘要链不提供作者身份认证。
+`find` searches record fields and filenames, including historical entries. `resume` excludes superseded entries. Both return the newest records first, ten at a time by default. When `more` is true, pass `next_offset` as `--offset` with the same query and add `--head HEAD` before the subcommand. Restart at the first page if the head changes.
 
-## 在本地恢复可复查的材料
+`show` checks one entry's attachments. `verify` checks the entire archive. Retaining an earlier head separately can help detect a rollback. A digest chain alone cannot identify the author.
+
+## Recover the local layout
 
 ```sh
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" restore meeting-01 --out "$WORK/restored"
 ```
 
-`restore` 只向新的本地目录写入选中记录的附件，保留记录里的相对文件名和层级。若交接中的检查点引用另一份文件，存档时应把两份都列为附件，并以交接根目录为相对路径起点。恢复后就可以对同一目录再次运行检查器。仅恢复附带的文件，不追踪链接，也不执行附件。
+`restore` writes the selected attachments into a new directory, preserving their relative names. If a handoff cites another file, include both in the original record relative to the same root. The restored directory can then be used to replay the checks. The tool follows no additional references and executes no attachment.
 
-若资料来自别人，`restore` 恢复的是收件时的名称，无法推测对方重命名前的原始路径。需要共享带相对引用的工程时，另行准备经过核对的公开文件名和路径映射。
-
-## 本地导出与收件
+## Exchange a single entry
 
 ```sh
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" export meeting-01 --out "$WORK/one"
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" receive "$WORK/one/record.json" --id received-copy
 ```
 
-`export` 不会写入已存在的目录。导出包按顺序重新命名附件，保留原字节。PDF、文档、图像和正文仍可能含个人元数据。导出不构成脱敏或发送许可。`receive` 也先预览，用新的本地 ID，在确认可收录后加 `--apply PLAN`。只导出当前条目的内容，不会跟着其他记录的引用扩展范围。若要查看更正前的记录，可直接按其 ID 使用 `show`。
+`export` writes to a new local directory. It numbers the attachments and keeps their exact bytes. Contents or metadata can still identify people or projects. Check the material and sharing permissions separately. Numbering breaks original relative links. To share a runnable set of linked files, first prepare and review a public path mapping.
+
+`receive` previews the incoming record under a fresh local ID. After review, supply the matching `--apply PLAN`. An imported entry preserves the names received. It cannot reconstruct earlier names. To inspect an older local entry, use `show` with its original ID.

@@ -1,4 +1,4 @@
 interface:
-  display_name: "研究路线审查"
-  short_description: "Find the first proof gap and a test that separates options"
-  default_prompt: "用 $research-route-review 比较这两条思路，指出最先缺证据的一步。"
+  display_name: "Research Route Review"
+  short_description: "Locate a proof gap and choose a discriminating test"
+  default_prompt: "Use $research-route-review to compare these arguments and find the first unsupported step."

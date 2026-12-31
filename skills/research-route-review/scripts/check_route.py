@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""核对研究路线的检查点及其历史，给出下一轮研究建议。"""
+"""Review a sequence of proof checkpoints and identify what to test next."""
 
 import argparse
 import json
@@ -13,7 +13,7 @@ from provenance import (
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 BUNDLED_EXAMPLES = SKILL_DIR / "examples"
-MISSING_RESTART = "归档时未给出重启条件；重启旧路线前须补明可检验条件和本轮证据"
+MISSING_RESTART = "State a testable restart condition and cite new evidence before reopening the strategy."
 EVIDENCE_KINDS = {
     "regression",
     "conditional",
@@ -33,9 +33,9 @@ def require(condition, message):
 
 
 def field(record, key):
-    require(isinstance(record, dict), "每条记录须为 JSON 对象")
+    require(isinstance(record, dict), "Each record must be a JSON object")
     value = record[key]
-    require(isinstance(value, str) and value.strip(), f"{key} 须为非空文本")
+    require(isinstance(value, str) and value.strip(), f"{key} must be nonempty text")
     return value.strip()
 
 
@@ -53,8 +53,8 @@ def project_example(path, project):
 
 def load_checkpoint(locator, files, project):
     name, separator, checkpoint_id = locator.rpartition("#")
-    require(Path(name).suffix.lower() in (".md", ".markdown"), "检查点须为 Markdown 文件")
-    require(separator and name and checkpoint_id, "使用项目相对路径.md#检查点ID")
+    require(Path(name).suffix.lower() in (".md", ".markdown"), "A checkpoint must be a Markdown file")
+    require(separator and name and checkpoint_id, "Use a project-relative path such as notes.md#id")
     path = project_file(name, project)
     if path not in files:
         by_id = {}
@@ -64,7 +64,7 @@ def load_checkpoint(locator, files, project):
             by_id[key] = None if key in by_id else record
         files[path] = by_id
     record = files[path].get(checkpoint_id)
-    require(record is not None, f"检查点须在该文件中恰好出现一次: {locator}")
+    require(record is not None, f"Expected exactly one checkpoint with this ID in {locator}")
     return path, record
 
 
@@ -72,34 +72,34 @@ def validate_checkpoint(record, project):
     for key in ("route", "candidate", "gap_id", "gap"):
         field(record, key)
     previous = record["previous"]
-    require(previous is None or isinstance(previous, str), "previous 须为检查点引用或 null")
+    require(previous is None or isinstance(previous, str), "previous must reference a checkpoint or be null")
     evidence = record["evidence"]
-    require(isinstance(evidence, list), "evidence 须为列表")
+    require(isinstance(evidence, list), "evidence must be a list")
     kinds = set()
     for item in evidence:
         kind = field(item, "kind")
-        require(kind in EVIDENCE_KINDS, f"未知证据类型: {kind}")
+        require(kind in EVIDENCE_KINDS, f"Unknown evidence kind {kind}")
         field(item, "scope")
         evidence_span(item["source"], project)
         kinds.add(kind)
 
     effect = field(record, "effect")
-    require(effect in ("unchanged", "narrowed", "closed", "refuted"), f"未知缺口影响: {effect}")
+    require(effect in ("unchanged", "narrowed", "closed", "refuted"), f"Unknown effect on the gap {effect}")
     if effect in ("narrowed", "closed"):
-        require("gap_proof" in kinds, "声称缩小或闭合关键缺口时须引用对应证明")
+        require("gap_proof" in kinds, "Narrowing or closing a gap requires a proof for that step")
     if effect == "refuted":
-        require(kinds & {"gap_refutation", "mechanism_refutation"}, "须引用对应的关键推导或机制反证")
+        require(kinds & {"gap_refutation", "mechanism_refutation"}, "Cite evidence refuting the step or mechanism")
     if kinds & {"gap_refutation", "mechanism_refutation"}:
-        require(effect == "refuted", "当前关键推导的反证须记作 refuted，局部出口失败可用 local_refutation")
-        require("gap_proof" not in kinds, "同一关键推导同时有证明和反证，须核对量词与范围")
-    require(not {"target_proof", "target_refutation"} <= kinds, "原命题的证明与反证主张冲突，须先核验")
+        require(effect == "refuted", "Mark a refuted inference as refuted. Use local_refutation for a single failed branch")
+        require("gap_proof" not in kinds, "A proof and refutation are recorded for the same step. Check the scopes and quantifiers")
+    require(not {"target_proof", "target_refutation"} <= kinds, "The proof and refutation conflict. Check their scopes first")
 
     next_step = record["next"]
     next_kind = field(next_step, "kind")
-    require(next_kind in ("test", "repeat", "stop"), f"未知下一步类型: {next_kind}")
+    require(next_kind in ("test", "repeat", "stop"), f"Unknown next step {next_kind}")
     field(next_step, "action")
     if next_kind == "test":
-        require(normalized(field(next_step, "if_holds")) != normalized(field(next_step, "if_fails")), "两种结果须对应不同的研究决策")
+        require(normalized(field(next_step, "if_holds")) != normalized(field(next_step, "if_fails")), "The two outcomes must lead to different research decisions")
     if "difference" in next_step:
         field(next_step, "difference")
     if "restart" in record:
@@ -112,15 +112,15 @@ def validate_checkpoint(record, project):
             field(record["coverage"], key)
         evidence_span(record["coverage"]["derivation"], project)
     if "fork" in record:
-        require(previous is not None and next_kind == "test", "独立分支须接实际前序并给出能区分结果的检验")
+        require(previous is not None and next_kind == "test", "An independent branch needs a predecessor and a discriminating test")
         old = field(record["fork"], "old_premise")
         new = field(record["fork"], "new_mechanism")
-        require(normalized(old) != normalized(new), "须指出新机制如何避开原前提")
+        require(normalized(old) != normalized(new), "Explain how the new mechanism avoids the old premise")
         if "source" in record["fork"]:
             evidence_span(record["fork"]["source"], project)
         if "run_id" in record["fork"]:
             field(record["fork"], "run_id")
-        require("restart" not in record, "分别说明重启旧机制或检验独立机制")
+        require("restart" not in record, "Choose either a restart or an independent branch")
     if "transfer" in record:
         for key in ("source", "mapping", "limit"):
             field(record["transfer"], key)
@@ -145,9 +145,9 @@ def checkpoint_history(locator, project):
             if example_chain is None:
                 example_chain = in_examples
             else:
-                require(in_examples == example_chain, "教学示例与实际研究应分别建立检查点历史")
+                require(in_examples == example_chain, "Keep example and project checkpoint histories separate")
             key = (path, field(record, "id"))
-            require(key not in seen, "previous 形成循环")
+            require(key not in seen, "Cycle in previous references")
             seen.add(key)
             history.append((locator_key(locator, project), record, validate_checkpoint(record, project)))
         except (OSError, ValueError, TypeError, KeyError) as error:
@@ -161,28 +161,28 @@ def route_decision(record, kinds, stalled, archived, settled):
     next_kind = field(next_step, "kind")
     effect = field(record, "effect")
     if settled == "conflict" or (settled and effect in ("closed", "refuted") and settled != effect):
-        return "同一推导前后结论冲突，核对两份原件"
+        return "Conflicting conclusions for this inference. Check both sources"
     if "mechanism_refutation" in kinds:
-        return "归档已被反驳的机制"
+        return "Retire the refuted mechanism"
     if archived:
-        return "维持归档，先核对重启条件"
+        return "Keep the strategy on hold until the restart condition is met"
     if stalled and next_kind == "repeat":
-        return "归档重复停滞的路线"
+        return "Retire the stalled strategy"
     if kinds & {"target_proof", "target_refutation"}:
-        return "核验覆盖原目标的主张及其量词"
+        return "Check the claim and its quantifiers against the original goal"
     if effect == "refuted":
-        return "停用被反驳的关键推导"
+        return "Stop relying on the refuted inference"
     if effect == "closed":
-        return "关键推导已报闭合，核对证明衔接"
+        return "The gap is reported closed. Check how the proof fits together"
     if settled:
-        return "先核对这条推导的既有结论与重开依据"
+        return "Recheck the earlier conclusion and grounds for reopening the step"
     if next_kind == "stop":
-        return "结束本轮并记录现有证据"
+        return "End this round and record the evidence"
     if next_kind == "repeat":
-        return "仅作有明确范围的局部探索"
+        return "Continue only with a clearly bounded local investigation"
     if stalled and not next_step.get("difference"):
-        return "待说明本次检验会改变哪项决定"
-    return "继续检验关键推导"
+        return "Explain which decision this test can change"
+    return "Continue testing the key inference"
 
 
 def progress_credit(record, proofs, seen_sources, prior_gains, project):
@@ -197,17 +197,17 @@ def progress_credit(record, proofs, seen_sources, prior_gains, project):
         return effect, [], None
     reasons = []
     if not coverage:
-        reasons.append("需写出先前覆盖范围、本轮新增的原输入、剩余范围和新增推导的原件")
+        reasons.append("State prior coverage, newly covered inputs, remaining cases and the source of the new argument")
         if all_reused:
-            reasons.append("引用的证明材料已经登记在 " + ", ".join(sorted(set().union(*old_proofs))))
+            reasons.append("This proof was already recorded at " + ", ".join(sorted(set().union(*old_proofs))))
         return "unchanged", reasons, None
     added = normalized(field(coverage, "added"))
     if added in prior_gains or added == normalized(field(coverage, "before")):
-        reasons.append("本轮申报的覆盖增量与已有范围相同")
+        reasons.append("The reported gain duplicates existing coverage")
     derivation = evidence_span(coverage["derivation"], project)
     earlier = used_at(derivation, seen_sources)
     if earlier:
-        reasons.append("所指新增推导复用了已登记原文、其行段组合或同文副本: " + ", ".join(earlier))
+        reasons.append("The cited derivation reuses recorded text or a combination of earlier passages from " + ", ".join(earlier))
     if reasons:
         return "unchanged", reasons, None
     return effect, [], added
@@ -216,7 +216,7 @@ def progress_credit(record, proofs, seen_sources, prior_gains, project):
 @fresh_read
 def assess(locator, project):
     project = Path(project).expanduser().resolve()
-    require(project.is_dir(), f"找不到检查点根目录: {project}")
+    require(project.is_dir(), f"Cannot find checkpoint root {project}")
     archived = None
     settled_gaps = {}
     gap_sources = {}
@@ -253,36 +253,36 @@ def assess(locator, project):
         fork = "fork" in current
         if fork and previous is not None and not same_gap:
             require(normalized(field(previous, "gap")) != normalized(field(current, "gap")),
-                    "相同的关键推导应沿用原 gap_id，改名不重置停滞")
+                    "Keep the same gap_id for the same inference. Renaming does not reset progress")
         fork_span = None
         if fork and current["fork"].get("source"):
             fork_span = evidence_span(current["fork"]["source"], project)
             if used_at(fork_span, seen_sources):
-                reasons.append("独立分支的执行回执与已有证据重复，须核对新尝试的原件")
+                reasons.append("The claimed independent run reuses earlier evidence. Inspect the original work")
         if fork and same_gap:
-            require("difference" in current["next"], "独立尝试仍面对同一缺口，须说明检验的区别")
+            require("difference" in current["next"], "A new approach to the same gap needs a different test")
         if previous is not None and not fork:
             require(same_gap or field(previous, "route") == field(current, "route"),
-                    "上一检查点的路线和关键推导均不同，须核对历史引用")
+                    "Both the route and the gap differ from the predecessor. Check the link")
         if previous_open and "restart" not in current and not fork:
             if not same_gap and field(previous, "effect") in ("narrowed", "closed"):
-                weak_transition = "先前申报的增量尚未记入，不能据此换缺口。请核对该历史转折或登记真正独立的分支"
+                weak_transition = "The previous gain is still unconfirmed. Recheck the transition before changing the gap"
             else:
-                require(same_gap, "须先核对上一未决缺口并沿用其标识")
+                require(same_gap, "Resolve or retain the identifier of the preceding open gap")
         stalled = previous_open and same_gap and effect == "unchanged"
         if fork and not same_gap:
             archived = parked.get(gap_id)
         prior_archive = archived
         if "restart" in current:
             cut_teaching_link = previous is None and teaching_predecessor
-            require(cut_teaching_link or archived or gap_id in settled_gaps, "restart 须对应既有归档或已处置的推导")
+            require(cut_teaching_link or archived or gap_id in settled_gaps, "A restart must refer to a previous decision or archived strategy")
             restart_span = evidence_span(current["restart"]["source"], project)
             if cut_teaching_link:
-                reasons.append("教学前序不能证明实际路线此前已经归档")
+                reasons.append("An example cannot establish that a real strategy was archived")
             elif archived == MISSING_RESTART and not str(current["restart"].get("condition") or "").strip():
-                reasons.append("归档时缺少重启条件，须在 restart.condition 补充具体条件并引用本次证据")
+                reasons.append("Add the missing restart.condition and cite current evidence")
             elif used_at(restart_span, seen_sources):
-                reasons.append("重启所引证据已在前序使用，须单列满足重启条件的新推导")
+                reasons.append("The restart reuses previous evidence. Cite a new argument that meets the condition")
             else:
                 archived = None
                 if previous:
@@ -291,10 +291,10 @@ def assess(locator, project):
                 settled_gaps.pop(gap_id, None)
                 gap_sources.pop(gap_id, None)
         decision = route_decision(dict(current, effect=effect), kinds, stalled, archived, settled_gaps.get(gap_id))
-        if decision in ("归档已被反驳的机制", "归档重复停滞的路线"):
+        if decision in ("Retire the refuted mechanism", "Retire the stalled strategy"):
             archived = field(current["next"], "restart_if") if current["next"].get("restart_if") else MISSING_RESTART
             parked[gap_id] = archived
-        if decision == "同一推导前后结论冲突，核对两份原件":
+        if decision == "Conflicting conclusions for this inference. Check both sources":
             settled_gaps[gap_id] = "conflict"
         elif effect in ("closed", "refuted"):
             settled_gaps[gap_id] = effect
@@ -332,15 +332,15 @@ def assess(locator, project):
     if not teaching:
         detached, others, unreadable = other_histories(history, catalog)
         if detached:
-            reasons.append("项目中有未接入本链的相同缺口、路线或证据，请核对实际前序或显式记录独立分支")
+            reasons.append("Related evidence lies outside this chain. Check the actual predecessor or document a fork")
         elif others:
-            reasons.append("项目已有其他基线。全新命名无法单凭文字证实独立，请核对来源并分别指定各研究目录")
+            reasons.append("Other baselines exist in this directory. Verify their origin or separate the projects")
             detached = others
         if unreadable:
-            reasons.append("项目历史检索不完整，请核对 " + ", ".join(unreadable[:5]))
+            reasons.append("The history search is incomplete. Inspect " + ", ".join(unreadable[:5]))
         lineage_problem = bool(detached or unreadable)
     if teaching_predecessor:
-        reasons.append(f"前序指向技能教学回放 {teaching_predecessor}；累计时已截断，请核对实际研究交接")
+        reasons.append(f"The predecessor points to the teaching example {teaching_predecessor}. Check the real project history before continuing")
         lineage_problem = True
     if weak_transition:
         reasons.append(weak_transition)
@@ -350,67 +350,67 @@ def assess(locator, project):
         stalled = previous_open and same_gap
     target_conflict = len(target_evidence) > 1
     if target_conflict:
-        reasons.append("历史中原命题的证明与反证主张冲突，须先核对原件、对象和量词")
-    enforce_archive = archived and decision == "归档重复停滞的路线" and not target_conflict
+        reasons.append("Conflicting claims about the original goal. Check the objects, quantifiers and sources")
+    enforce_archive = archived and decision == "Retire the stalled strategy" and not target_conflict
     if reasons and (lineage_problem or not enforce_archive):
-        decision = "暂缓续做，核对历史或证据增量"
+        decision = "Pause to check the history or the claimed progress"
         action = "review"
     elif kinds & {"target_proof", "target_refutation"}:
         action = "review"
-    elif decision in ("归档已被反驳的机制", "归档重复停滞的路线", "维持归档，先核对重启条件", "停用被反驳的关键推导"):
+    elif decision in ("Retire the refuted mechanism", "Retire the stalled strategy", "Keep the strategy on hold until the restart condition is met", "Stop relying on the refuted inference"):
         action = "redirect"
-    elif decision in ("继续检验关键推导", "仅作有明确范围的局部探索"):
-        if len(history) == 1 and effect == "unchanged" and decision == "继续检验关键推导":
-            decision = "首次记录，执行区分性检验"
+    elif decision in ("Continue testing the key inference", "Continue only with a clearly bounded local investigation"):
+        if len(history) == 1 and effect == "unchanged" and decision == "Continue testing the key inference":
+            decision = "Establish the baseline and run the discriminating test"
         action = "continue"
-    elif decision == "结束本轮并记录现有证据" or (effect == "closed" and field(current["next"], "kind") == "stop"):
+    elif decision == "End this round and record the evidence" or (effect == "closed" and field(current["next"], "kind") == "stop"):
         action = "stop"
-    elif decision == "关键推导已报闭合，核对证明衔接" and current["review"] and field(current["next"], "kind") == "test":
+    elif decision == "The gap is reported closed. Check how the proof fits together" and current["review"] and field(current["next"], "kind") == "test":
         action = "continue"
     else:
         action = "review"
 
     target_claim = None
     if "target_proof" in kinds:
-        target_claim = "原命题的通用证明待核对"
+        target_claim = "A general proof of the goal awaits review"
     elif "target_refutation" in kinds:
-        target_claim = "原命题的反证待核对"
+        target_claim = "A refutation of the goal awaits review"
     candidate_evidence = candidate_refutations.get(field(current, "candidate"), [])
     disputed = list(gap_sources[gap_id].values()) if settled_gaps.get(gap_id) == "conflict" else []
     if target_conflict:
-        target_claim = "原命题主张冲突，待核验"
+        target_claim = "Conflicting target claims require review"
         disputed.extend(target_evidence.values())
     return {
-        "检查点": locator,
-        "路线判定": decision,
-        "建议动作": action,
-        "待核原因": reasons,
-        "未接入的相关历史": detached,
-        "教学前序": teaching_predecessor,
-        "申报的缺口影响": field(current, "effect"),
-        "覆盖增量": current.get("coverage"),
-        "前序检查点": history[-2][0] if len(history) > 1 else None,
-        "前序快照": previous_hash,
-        "本次快照": chain_hash,
-        "分支说明": current.get("fork"),
-        "两个连续检查点缺口未变": stalled,
-        "候选": field(current, "candidate"),
-        "冻结候选处置": "有反证，停止用该版本证明被反驳的界" if candidate_evidence else None,
-        "沿用的候选反证": [item for item in candidate_evidence if item not in current["evidence"]],
-        "关键推导": field(current, "gap"),
-        "关键缺口影响": effect,
-        "证据类型": sorted(kinds),
-        "本轮证据": current["evidence"],
-        "前序争议证据": [item for group in disputed for item in group if item not in current["evidence"]],
-        "原命题主张": target_claim,
-        "独立核验": "附回执，核对范围见原件" if current["review"] is not None else "待核验",
-        "核验回执": current["review"],
-        "上一检查点拟做": previous_action,
-        "本轮拟做": current["next"],
-        "跨域借鉴": current.get("transfer"),
-        "重启所据条件": archived or prior_archive,
-        "归档条件待补": (archived or prior_archive) == MISSING_RESTART,
-        "本轮重启依据": current.get("restart"),
+        "checkpoint": locator,
+        "decision": decision,
+        "action": action,
+        "review_reasons": reasons,
+        "detached_history": detached,
+        "example_predecessor": teaching_predecessor,
+        "reported_effect": field(current, "effect"),
+        "coverage": current.get("coverage"),
+        "previous": history[-2][0] if len(history) > 1 else None,
+        "previous_digest": previous_hash,
+        "digest": chain_hash,
+        "fork": current.get("fork"),
+        "stalled": stalled,
+        "candidate": field(current, "candidate"),
+        "candidate_status": "A counterexample rules out this version for the stated bound" if candidate_evidence else None,
+        "prior_candidate_refutations": [item for item in candidate_evidence if item not in current["evidence"]],
+        "gap": field(current, "gap"),
+        "effect": effect,
+        "evidence_kinds": sorted(kinds),
+        "evidence": current["evidence"],
+        "disputed_evidence": [item for group in disputed for item in group if item not in current["evidence"]],
+        "target_claim": target_claim,
+        "review_status": "Review attached. Check its scope in the source" if current["review"] is not None else "Awaiting review",
+        "review": current["review"],
+        "previous_action": previous_action,
+        "next": current["next"],
+        "transfer": current.get("transfer"),
+        "restart_condition": archived or prior_archive,
+        "missing_restart_condition": (archived or prior_archive) == MISSING_RESTART,
+        "restart": current.get("restart"),
     }
 
 
@@ -418,67 +418,107 @@ def location(source):
     first = source["line"]
     last = source.get("end_line", first)
     span = str(first) if first == last else f"{first}–{last}"
-    return f"{source['file']} 第 {span} 行"
+    return f"{source['file']} line {span}"
 
 
 def print_plan(result):
-    print(f"路线建议　{result['路线判定']}")
-    print(f"建议动作　{result['建议动作']}")
-    if result["申报的缺口影响"] != result["关键缺口影响"]:
-        print(f"缺口影响　申报 {result['申报的缺口影响']}，累计按 {result['关键缺口影响']}")
-    for reason in result["待核原因"]:
-        print(f"待核　{reason}")
-    for other in result["未接入的相关历史"][:8]:
-        print(f"待比对的记录　{other}")
-    if result["覆盖增量"]:
-        coverage = result["覆盖增量"]
-        print(f"先前覆盖　{coverage['before']}")
-        print(f"已申报的新范围　{coverage['added']}")
-        print(f"剩余范围　{coverage['remaining']}")
-        print(f"新增推导　{location(coverage['derivation'])}")
-    print(f"审查对象　{result['候选']}")
-    print(f"关键推导　{result['关键推导']}")
-    if result["冻结候选处置"]:
-        print(f"冻结候选　{result['冻结候选处置']}")
-    print(f"原命题　{result['原命题主张'] or '本检查点未提出覆盖原目标的证明或反证，沿用实际交接的状态'}")
-    print(f"独立核验　{result['独立核验']}")
-    if result["核验回执"]:
-        receipt = result["核验回执"]
-        print(f"回执位置　{location(receipt)}")
-    for label in ("本轮证据", "沿用的候选反证", "前序争议证据"):
+    print(f"Recommendation   {result['decision']}")
+    print(f"Action           {result['action']}")
+    if result["reported_effect"] != result["effect"]:
+        print(f"Reported effect  {result['reported_effect']} • credited as {result['effect']}")
+    for reason in result["review_reasons"]:
+        print(f"Check            {reason}")
+    for other in result["detached_history"][:8]:
+        print(f"Compare          {other}")
+    if result["coverage"]:
+        coverage = result["coverage"]
+        print(f"Prior coverage   {coverage['before']}")
+        print(f"New coverage     {coverage['added']}")
+        print(f"Remaining        {coverage['remaining']}")
+        print(f"Derivation       {location(coverage['derivation'])}")
+    print(f"Candidate        {result['candidate']}")
+    print(f"Key inference    {result['gap']}")
+    if result["candidate_status"]:
+        print(f"Version status   {result['candidate_status']}")
+    print(f"Original goal    {result['target_claim'] or 'No new claim about the full goal. Retain its earlier status'}")
+    print(f"Review           {result['review_status']}")
+    if result["review"]:
+        receipt = result["review"]
+        print(f"Review location  {location(receipt)}")
+    for label in ("evidence", "prior_candidate_refutations", "disputed_evidence"):
         for item in result[label]:
-            print(f"{label}　{item['kind']}　{item['scope']} （{location(item['source'])}）")
-    if result["上一检查点拟做"]:
-        print(f"上轮拟做　{result['上一检查点拟做']}")
-    if result["跨域借鉴"]:
-        transfer = result["跨域借鉴"]
-        print(f"外部来源　{transfer['source']}")
-        print(f"结构对应　{transfer['mapping']}")
-        print(f"移植边界　{transfer['limit']}")
-    step = result["本轮拟做"]
-    print(f"本轮拟做　{step['action']}")
-    for key, label in (("difference", "本次区别"), ("if_holds", "成立后"), ("if_fails", "失败后")):
+            print(f"{label.replace('_', ' ').capitalize():<17}{item['kind']}  {item['scope']} ({location(item['source'])})")
+    if result["previous_action"]:
+        print(f"Previous step    {result['previous_action']}")
+    if result["transfer"]:
+        transfer = result["transfer"]
+        print(f"External source  {transfer['source']}")
+        print(f"Mapping          {transfer['mapping']}")
+        print(f"Transfer limit   {transfer['limit']}")
+    step = result["next"]
+    print(f"Next step        {step['action']}")
+    for key, label in (("difference", "Difference"), ("if_holds", "If it holds"), ("if_fails", "If it fails")):
         if key in step:
-            print(f"{label}　{step[key]}")
-    if result["重启所据条件"]:
-        print(f"重启条件　{result['重启所据条件']}")
-    if result["本轮重启依据"]:
-        restart = result["本轮重启依据"]
-        print(f"重启待核　{restart['reason']} （{location(restart['source'])}）")
+            print(f"{label:<17}{step[key]}")
+    if result["restart_condition"]:
+        print(f"Reopen if        {result['restart_condition']}")
+    if result["restart"]:
+        restart = result["restart"]
+        print(f"Restart basis    {restart['reason']} ({location(restart['source'])})")
+
+
+# The first public release used these report keys. Input checkpoints are unchanged.
+LEGACY_FIELDS = {
+    "checkpoint": "检查点",
+    "decision": "路线判定",
+    "action": "建议动作",
+    "review_reasons": "待核原因",
+    "detached_history": "未接入的相关历史",
+    "example_predecessor": "教学前序",
+    "reported_effect": "申报的缺口影响",
+    "coverage": "覆盖增量",
+    "previous": "前序检查点",
+    "previous_digest": "前序快照",
+    "digest": "本次快照",
+    "fork": "分支说明",
+    "stalled": "两个连续检查点缺口未变",
+    "candidate": "候选",
+    "candidate_status": "冻结候选处置",
+    "prior_candidate_refutations": "沿用的候选反证",
+    "gap": "关键推导",
+    "effect": "关键缺口影响",
+    "evidence_kinds": "证据类型",
+    "evidence": "本轮证据",
+    "disputed_evidence": "前序争议证据",
+    "target_claim": "原命题主张",
+    "review_status": "独立核验",
+    "review": "核验回执",
+    "previous_action": "上一检查点拟做",
+    "next": "本轮拟做",
+    "transfer": "跨域借鉴",
+    "restart_condition": "重启所据条件",
+    "missing_restart_condition": "归档条件待补",
+    "restart": "本轮重启依据"
+}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("checkpoint", help="项目相对路径.md#检查点ID")
+    parser.add_argument("checkpoint", help="project-relative file.md#id")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--brief", action="store_true", help="紧凑 JSON，略去空字段，保留决定、条件与证据")
-    mode.add_argument("--plan", action="store_true", help="显示便于交接的路线建议、下一步和决策分支")
-    parser.add_argument("--project-root", type=Path, required=True, help="允许读取检查点、证据和其他 Markdown 记录的目录")
+    mode.add_argument("--brief", action="store_true", help="emit compact JSON without empty fields")
+    mode.add_argument("--plan", action="store_true", help="show the decision, supporting evidence and next steps")
+    parser.add_argument("--project-root", type=Path, required=True, help="directory containing the authorized Markdown history and evidence")
+    parser.add_argument("--legacy-keys", action="store_true", help="emit v0.1.0 JSON field names")
     args = parser.parse_args()
+    if args.legacy_keys and args.plan:
+        parser.error("--legacy-keys only applies to JSON output")
     try:
         result = assess(args.checkpoint, args.project_root)
     except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
         parser.error(str(error))
+    if args.legacy_keys:
+        result = {LEGACY_FIELDS.get(key, key): value for key, value in result.items()}
     if args.plan:
         print_plan(result)
     elif args.brief:

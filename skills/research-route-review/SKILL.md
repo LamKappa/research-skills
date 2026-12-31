@@ -1,34 +1,34 @@
 ---
 name: research-route-review
-description: "Review a proof strategy or algorithmic research direction. Locate the first unsupported inference, compare competing ideas and decide what test could change the next step. 用于研究路线比较、反例定位和证明交接。"
+description: "Review a proof strategy or algorithmic research direction. Locate the first unsupported inference, compare competing ideas and identify a test that could change the next step. Use when evaluating arguments, counterexamples and research handoffs."
 license: MIT OR Apache-2.0
 ---
-# 审查研究路线
+# Review a research direction
 
-先回答原命题的状态，再定位影响下一步的第一处缺口。一般讨论直接给推导或反例。需要复查多轮记录时才使用检查点。
+State whether the original claim is established, refuted or open. Locate the first step whose justification would change what to do next. Use the researcher's language for the explanation. Keep the original notation and scope of each claim. For a short discussion, give the argument or counterexample directly. Checkpoints are useful when a decision must survive several rounds of work.
 
-## 怎样比较两个想法
+## Compare strategies
 
-- **固定问题。** 分清输入、可见信息、量词、允许的平局处理、资源上限和全部输出。独立尝试时先按用户允许的材料提出机制，等允许对照后再看既有方案。
-- **定位缺口。** 从结论回溯到第一句缺乏依据的话。多种选择各有见证时，检查能否用同一个见证同时实现。算法从若干候选取最优时，在同一输入和相容的返回上逐一核算。
-- **比较新增内容。** 把每条路线尚需的假设写在一起。若仍需同一未证推导，保持同一个缺口标识。新增条件能覆盖哪些原输入？哪些仍未覆盖？局部反例、完整反例、有限实测和一般证明分别说清。
-- **找区分性检验。** 优先选择最便宜且确实会改变方向的检验。写出成功接到哪一步，失败排除哪一句。证据已经足够就当场做完。
+- **Fix the problem.** Spell out the input, quantifiers, information available at each decision, tie handling, resource limits and required output. For an independent attempt, use only the materials authorized for that phase.
+- **Locate the gap.** Trace the claim back to the first unsupported inference. If several choices each have a witness, check whether a single witness works for all of them. If the algorithm selects the best of several candidates, compare them on the same input and compatible outcomes.
+- **Identify the gain.** List the hypotheses each strategy still needs. Retain the gap identifier when a renamed approach depends on the same inference. For a new condition, say which original inputs it now covers and which remain. Keep a local counterexample, a failed candidate and a refutation of the whole claim separate.
+- **Choose a test.** Prefer the least costly check that could change the decision. Explain where a positive result would fit and which statement a negative result would eliminate. Run the check when the available evidence permits.
 
-需要跨领域方法时，先去掉题名，用“谁在什么时刻能看到什么，哪个选择会影响后续”描述障碍。核对原文里的对象、操作和假设。仅有术语相似时保留为类比。遵守本轮允许的查阅范围。
+For a possible transfer, describe who knows what and when, which decisions interact and how failure is observed. Match that structure against the original source. If only the vocabulary overlaps, describe the analogy and the missing step. Respect the scope of the requested search.
 
-## 怎么给结论
+## Recommend the next step
 
-保留原命题、局部引理和具体候选的层次。反例击中某个机制时，指出哪个替代方向仍可行。连续两次没有缩小同一缺口且只打算重复试验时，说明再试一次能检验什么，否则写明重新开始所需的新证据。
+Name the claim that survives a failed attempt. When two consecutive rounds leave the same gap and the proposal repeats an earlier experiment, identify what the repetition can distinguish or give a concrete condition for reopening the approach.
 
-若需要长期交接，按[检查点格式](references/checkpoints.md)组织允许保存的材料。运行[只读检查器](scripts/check_route.py)时必须给出一个允许查看其中研究记录的目录。它会查该目录内其他 Markdown 的历史引用。没有整目录读取范围时直接审查给定片段。
+For a durable handoff, use the [checkpoint format](references/checkpoints.md). The [read-only checker](scripts/check_route.py) scans the specified directory for related Markdown histories and opens cited evidence. Choose a directory authorized for that purpose. When the user supplied isolated passages, review those passages directly.
 
-## 体验一次
+## Try the example
 
-在本技能目录运行以下两条命令，对照[三次记录](examples/handoff.md)与[原始论证](examples/evidence.md)。
+Run these commands from the skill directory and compare the [three checkpoints](examples/handoff.md) against the [argument](examples/evidence.md).
 
 ```sh
 python3 -B scripts/check_route.py --project-root examples --plan 'handoff.md#sets'
 python3 -B scripts/check_route.py --project-root examples --plan 'handoff.md#intervals'
 ```
 
-第一条建议停用一般的两两相交判据。第二条展示闭区间条件下恢复的一部分结论。脚本只检查记录和引用，结论是否由原件推出仍需读者判断。
+The first report retires a false general rule. The second recovers a construction for closed intervals. The checker validates records and citations. Read the actual proof before accepting the implication.

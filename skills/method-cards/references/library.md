@@ -1,28 +1,28 @@
-# 使用自己的 Markdown 卡片
+# Bring your own Markdown library
 
-准备一个只放可查卡片的普通目录。每张卡是一份 UTF-8 Markdown 文本，文件名和子目录可自选。建议用一级标题标出机制，正文写条件、操作、失败例和证据范围。无需数据库、固定标签或笔记软件。
+Choose a directory containing cards you can read. One UTF-8 Markdown file per card is enough. Filenames, subdirectories and headings are up to you. A title, assumptions, an operation, a failure case and an evidence note make a good starting point.
 
-从技能目录执行以下命令，先把 `CARDS` 设为自己的目录。多次 `--term` 取并集，按不同命中词数排序。英文大小写、全半角和连续空白会折叠，脚本不推断同义词。
+From the skill directory, replace `CARDS` with your library path. Repeated terms are combined as a union and ranked by the number of distinct matches. The search normalizes Unicode, case and whitespace. Try synonyms separately.
 
 ```sh
 CARDS='examples/cards'
-python3 -B scripts/cards.py --library "$CARDS" --term '共同选择' --limit 5
+python3 -B scripts/cards.py --library "$CARDS" --term 'common time' --limit 5
 python3 -B scripts/cards.py --library "$CARDS" --card pairwise.md
 ```
 
-原卡可以附 `--expect-sha256` 和检索时返回的摘要。发生变化就重新检索。脚本不写文件、不联网，也不沿卡内链接扩大范围。目录模式会读选中目录树内可见的 Markdown 文件，混合笔记库建议明确提供索引。
+Add `--expect-sha256` and the digest from the search to require the same version on opening. Search again if the file changed. The reader creates no index and follows no links embedded in cards. Directory mode considers all visible Markdown files under the selected root. Use explicit indexes to narrow the scope in a mixed collection.
 
-## 可选的索引模式
+## Optional indexes
 
-在自己库中选用任意文件名的 Markdown 索引，每行一个项目，允许空行和标题。索引链接相对于该索引的位置，必须留在资料库内。例子中的两个文件与索引同级。
+Index filenames are arbitrary. Allow one Markdown list item per line, plus blank lines and headings. Resolve targets relative to the index's directory and keep them inside the library. For two cards next to an index, the index might contain the following.
 
 ```md
-# 可查卡片
+# Available methods
 
-- [构造](common-time.md)
-- [反例](pairwise.md)
+- [Construction](common-time.md)
+- [Failure case](pairwise.md)
 ```
 
-在检索和取原卡时都加 `--index index.md`，替换为实际的库内相对路径。可给多份索引取并集。仅打开直接列出的文件，不递归追索其他链接。库名、目录名和索引名均由调用者决定。只选一份索引时，结论只覆盖这一份。
+Include `--index index.md` when searching and when opening a card, using the actual library-relative index path. Repeat it to search a union of indexes. Only direct targets are opened. Results for one index cover that index alone.
 
-脚本跳过隐藏项，不跟随库内符号链接。单文件上限 256 KiB，每轮最多读 32 MiB 卡片，目录遍历最多看 4,096 个项目。`more` 表示还有未展示的命中，`complete` 表示所选范围在上述规则下是否读完。退出码 2 时检查错误或 `reasons`，不要把部分检索写成库中没有该方法。默认只在当前对话使用结果。
+Hidden items are excluded and links in the directory tree are skipped. Each file is limited to 256 KiB. The reader processes at most 32 MiB of cards and inspects up to 4,096 directory entries per run. `more` indicates additional matches. `complete` reports coverage of the selected scope under these rules. On exit code 2 inspect the error or `reasons` before drawing a conclusion.

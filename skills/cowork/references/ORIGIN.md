@@ -1,7 +1,7 @@
-# 来源与范围
+# Origin and limitations
 
-本目录及仓库中配套的协作测试改编自 Cowork Next 4.0.0rc1+p6fix9。原作者为 Cowork Next contributors。原始许可全文见 [MIT License](../LICENSE)。
+The skill and its companion tests adapt Cowork Next 4.0.0rc1+p6fix9 by Cowork Next contributors. The [MIT license](../LICENSE) includes the original copyright notice.
 
-本发行版保留 SQLite 运行时、会话与请求模型、证据依赖、暂停保护及只读观察。调整了安装文件清单、预览确认、项目忽略规则、接口说明和合成样例。仅支持在新项目安装，不提供已有协作数据库的迁移。
+This edition retains the SQLite runtime, sessions, requests, evidence dependencies, pause checks and read-only observation. Changes include a fixed runtime file list, installation preview, ignore rules, English guides and dashboard, and synthetic tests. The installer targets new projects. Database migration is outside its scope.
 
-测试只使用临时目录和合成记录。真实客户端能否触发指定事件，需要在目标客户端另行核实。观察到消息投递也无法判断接收者是否理解了结论。
+Tests use temporary projects and synthetic messages. Real client event delivery needs a separate check in the actual application. A receipt cannot establish whether a recipient understood a result.

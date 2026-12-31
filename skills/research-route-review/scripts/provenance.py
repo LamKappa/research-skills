@@ -21,12 +21,12 @@ def strict_json(raw):
         result = {}
         for key, value in items:
             if key in result:
-                raise ValueError(f"JSON 字段重复: {key}")
+                raise ValueError(f"Duplicate JSON key {key}")
             result[key] = value
         return result
 
     def invalid(_):
-        raise ValueError("JSON 中的数值须为有限数")
+        raise ValueError("JSON numbers must be finite")
 
     return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid)
 
@@ -35,7 +35,7 @@ def blocks(text):
     text = text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
     found = CHECKPOINT.findall(text)
     if len(found) != len(re.findall(r"^\x60{3}route-checkpoint[ \t]*$", text, re.MULTILINE)):
-        raise ValueError("检查点围栏没有成对闭合")
+        raise ValueError("Unclosed checkpoint fence")
     return found
 
 
@@ -44,16 +44,16 @@ def project_path(name, project, *, require_file=False):
     teaching = relative.parts[:3] == (".agents", "skills", "research-route-review")
     parts = relative.parts[1:] if teaching else relative.parts
     if relative.is_absolute() or ".." in relative.parts or any(part.startswith(".") for part in parts):
-        raise ValueError(f"使用项目相对路径: {name}")
+        raise ValueError(f"Use a project-relative path for {name}")
     path = project / relative
     window = _window.get()
     key = (path, require_file)
     if window is not None and key in window.paths:
         return window.paths[key]
     if path.resolve() != path or not path.is_relative_to(project):
-        raise ValueError(f"路径含链接或超出项目目录: {name}")
+        raise ValueError(f"A link or an out-of-project path was found at {name}")
     if require_file and not path.is_file():
-        raise ValueError(f"找不到项目内文件: {name}")
+        raise ValueError(f"Missing project file {name}")
     if window is not None:
         window.paths[key] = path
     return path
@@ -114,15 +114,15 @@ class _ReadWindow:
     def observe(self, original, path, stat):
         entry = (path, _stamp(stat))
         if self.files.setdefault(original, entry) != entry:
-            raise ValueError("核对时原件发生变化，请重新读取")
+            raise ValueError("Source changed during review. Read it again")
 
     def verify(self):
         for (original, _), resolved in self.paths.items():
             if original.resolve() != resolved:
-                raise ValueError("核对时引用路径发生变化，请重新读取")
+                raise ValueError("Reference path changed during review. Read it again")
         for original, (path, stamp) in self.files.items():
             if _stamp(path.lstat()) != stamp or path.resolve() != path:
-                raise ValueError("核对时原件或访问范围发生变化，请重新读取")
+                raise ValueError("Source or scope changed during review. Read it again")
 
 
 def fresh_read(func):
@@ -149,12 +149,12 @@ def read_checkpoint(path):
 
 def evidence_span(source, project):
     if not isinstance(source, dict) or not isinstance(source.get("file"), str) or not source["file"].strip():
-        raise ValueError("证据须给项目相对文件和行号")
+        raise ValueError("Evidence needs a project-relative file and line number")
     name = Path(source["file"].strip())
     first = source.get("line")
     last = source.get("end_line", first)
     if type(first) is not int or type(last) is not int or not 1 <= first <= last:
-        raise ValueError("证据行范围须为从 1 起算的闭区间")
+        raise ValueError("Evidence ranges use inclusive, one-based line numbers")
     window = _window.get()
     key = (project, name, first, last)
     if window is not None and key in window.spans:
@@ -165,10 +165,10 @@ def evidence_span(source, project):
             window.observe(project / name, path, os.fstat(stream.fileno()))
         lines = list(islice(stream, first - 1, last))
     if len(lines) != last - first + 1:
-        raise ValueError(f"证据行不存在: {name}:{first}–{last}")
+        raise ValueError(f"Missing evidence lines in {name}:{first}–{last}")
     passage = normalized("".join(lines))
     if not passage:
-        raise ValueError(f"证据范围为空行: {name}:{first}–{last}")
+        raise ValueError(f"Empty evidence span in {name}:{first}–{last}")
     hashes = tuple(sha(line) for line in map(normalized, lines) if line)
     span = Span(path.relative_to(project).as_posix(), first, last, sha(passage), hashes)
     if window is not None:
@@ -179,7 +179,7 @@ def evidence_span(source, project):
 def locator_key(locator, project):
     name, sep, ident = locator.rpartition("#")
     if not sep or not name or not ident or Path(name).is_absolute():
-        raise ValueError("使用项目相对路径.md#检查点ID")
+        raise ValueError("Use a project-relative path such as notes.md#id")
     path = project_path(name, project)
     return path.relative_to(project).as_posix() + "#" + ident
 
@@ -254,9 +254,9 @@ def checkpoint_index(project):
             for block in blocks(data):
                 rec = strict_json(block)
                 if not isinstance(rec, dict) or not isinstance(rec.get("id"), str) or not rec["id"].strip():
-                    raise ValueError("检查点须给出有效的 ID")
+                    raise ValueError("A checkpoint needs a valid ID")
                 if not isinstance(rec.get("evidence"), list):
-                    raise ValueError("检查点的证据须为列表")
+                    raise ValueError("Checkpoint evidence must be a list")
                 loc = path.relative_to(project).as_posix() + "#" + rec["id"].strip()
                 prior = rec["previous"]
                 if loc in parents:

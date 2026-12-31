@@ -1,34 +1,35 @@
-# 记录缺口与整理方法卡
+# From a gap to a card
 
-## 还缺什么
+## When a search falls short
 
-待采建议应能交给没见过原题的人。只保留现有卡片的相对编号、决定时能看到什么、需要的保证、已经知道的部分、还能复用到哪里，以及会改变判断的检验。去掉姓名、原始对话、机器路径、私有项目和未获准公开的材料。
+Write a collection suggestion that someone unfamiliar with the project could investigate. Preserve the decision order, required guarantee, nearest card and the missing step. Include an example of a different problem that would benefit, and say which test would change the recommendation. Leave out personal details, conversations, machine paths and unpublished source material.
 
-> 已查区间端点构造和三集合反例。如果每个对象允许两个分离的时间段，区间证明会在哪一步失效？希望找到能快速排除共同解或返回共同时间的判据。用一组两两相交但没有公共时段的输入和一组可行输入，检查判据能否区分。会议排期和设备维护窗口都会遇到这种输入。
+> The endpoint construction covers one interval per group. What survives if each group can have two disjoint intervals? Look for a fast way to return a common time or certify that none exists. Compare one feasible example with a pairwise-intersecting example that has no common time. Both meeting schedules and maintenance windows have this form.
 
-这是一条待研究的问题。先核实新材料，再决定是否制成方法卡。相同机制可以合并，不要合并量词或决策时机不同的问题。
+Keep this as an open question until evidence supports a method. Merge suggestions only if the guarantees and decision order also agree.
 
-## 已有方法怎么写
+## When an argument is ready
 
-一张卡聚焦一个可以执行的步骤。下面的文字可以作为独立 Markdown 文件的起点。
+Keep one transferable operation per card. This example outline is optional.
 
 ```md
-# 用一个动作给方法命名
+# Name the action
 
-## 适用条件
-交代对象、能看到的信息、允许的操作和量词。
+## Preconditions
+State the objects, available information, permitted operations and quantifiers.
 
-## 方法或反例
-写出关键步骤和它能保证的结论。给出构造或最小失败例。
+## Method or counterexample
+Give the key step and the conclusion it justifies.
 
-## 证据与边界
-说明已证、仅在附加条件下成立、有限检查或待证。给出可核实的依据。
+## Evidence and limits
+Identify an argument, a finite test, a conditional claim or a conjecture.
+Give a source the reader can check.
 
-## 判别检查
-固定哪些量，改变什么，两种结果各排除或保留哪一步。
+## Discriminating test
+Fix the inputs that matter. Vary one assumption and compare the outcomes.
 
-## 检索词
-用另一种学科的说法描述同一个障碍。
+## Search terms
+Include a second description of the same obstacle.
 ```
 
-整理后用原问题和改写后的问题分别检索，比较能否找到这张卡、正文是否补足原先缺的那一步。只补了一部分时，把剩余条件留下。单独提供文件名直接打开不能代替召回检验。
+Try the original obstacle and a second phrasing as searches. Check whether the returned card supplies the missing step. Opening a known filename tests access only.

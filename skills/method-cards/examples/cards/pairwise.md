@@ -1,7 +1,7 @@
-# 两两相交仍然没有共同选择
+# Pairwise availability can still leave no common time
 
-**反例**　取三个时段。甲可选 {1, 2}，乙可选 {2, 3}，丙可选 {1, 3}。三对分别可选 2、3、1，没有一个时段属于三者。
+**Counterexample.** A is free on {1, 2}, B on {2, 3} and C on {1, 3}. The three pairs can choose 2, 3 and 1 respectively. No choice works for all three.
 
-**边界**　该例只反驳“每一对都可以选，就能一起选”的一般断言。丙的集合在原顺序下不连续，无法据此否定区间情形。
+**Boundary.** The example disproves the general inference from one witness per pair to one witness for everyone. C has a gap, so the example leaves the interval case open.
 
-**检验**　把丙的中间时段补上，比较交集。共同选择会变成 2。
+**Test.** Add 2 to C's available times and compute the intersection again. The common time becomes 2.

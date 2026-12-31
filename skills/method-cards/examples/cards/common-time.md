@@ -1,9 +1,9 @@
-# 共同选择 · 最晚左端点
+# Find a common time by taking the latest start
 
-**条件**　同一条直线上有限多个非空闭区间，至少一个区间，且任意两个相交。
+**Assumptions.** A finite nonempty family of nonempty closed bounded intervals lies on one line. Every pair intersects.
 
-**做法**　选出左端点最晚的区间，记这个左端点为 t。其他区间若在 t 之前结束，就不可能与它相交。它们起点均不晚于 t，故都包含 t。
+**Method.** Choose an interval with the latest start, t. Every other interval must end at or after t because it intersects that interval. All intervals start at or before t, so they all contain t.
 
-**检验**　取 [1, 4]、[3, 6]、[2, 3]，构造得到 t = 3。若把第三个右端点排除，先重新检查两两相交的前提。
+**Test.** For [1, 4], [3, 6] and [2, 3], the witness is 3. If the third interval excludes its right endpoint, check the pairwise premise again.
 
-**证据**　上段给出有限闭区间情形的直接论证。用于不连续集合或无限族时需重新论证。
+**Scope.** The argument covers a finite family of closed intervals. Disconnected sets or infinite families need a separate argument.

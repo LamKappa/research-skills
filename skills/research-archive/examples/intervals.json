@@ -2,10 +2,10 @@
   "id": "meeting-02",
   "topic": "meetings",
   "kind": "claim",
-  "title": "在非空有界闭区间上选最晚左端点",
-  "claim": "若同一时间轴上有限个非空有界闭区间两两相交，则其中最晚的左端点属于每个区间。",
-  "conditions": "区间个数至少为一。",
-  "limits": "有限族的直接论证，尚未记录独立审查。",
-  "next": "比较删去闭性时构造是否仍成立。",
+  "title": "Use the latest start for closed intervals",
+  "claim": "In a finite nonempty family of pairwise intersecting nonempty closed bounded intervals, the largest left endpoint belongs to every interval.",
+  "conditions": "All intervals lie on the same time axis.",
+  "limits": "Direct argument for finite families. No independent review recorded.",
+  "next": "Test whether the construction still works without closedness.",
   "evidence": ["argument.md"]
 }

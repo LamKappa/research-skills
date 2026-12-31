@@ -56,11 +56,11 @@ class RouteCases(unittest.TestCase):
     def test_crlf_sibling_is_not_invisible(self):
         self.log(self.row("a"))
         self.log(self.row("b"), path="peer.md", sep="\r\n")
-        self.assertEqual(self.check()["建议动作"], "review")
+        self.assertEqual(self.check()["action"], "review")
 
     def test_utf8_bom_first_checkpoint(self):
         self.log(self.row("a"), sep="\r\n", bom=True)
-        self.assertEqual(self.check()["建议动作"], "continue")
+        self.assertEqual(self.check()["action"], "continue")
 
     def test_duplicate_fields_cannot_release_work(self):
         p = self.log(self.row("a"))
@@ -88,8 +88,8 @@ class RouteCases(unittest.TestCase):
         with contextlib.redirect_stdout(text):
             audit.print_plan(self.check())
         self.assertIn("1–2", text.getvalue())
-        self.assertIn("新增推导", text.getvalue())
-        self.assertIn("剩余", text.getvalue())
+        self.assertIn("Derivation", text.getvalue())
+        self.assertIn("Remaining", text.getvalue())
 
     def test_candidate_all_prior_counterexamples_kept(self):
         self.log(
@@ -97,13 +97,13 @@ class RouteCases(unittest.TestCase):
             self.row("b", "a", evidence=[self.ev("candidate_refutation", 2)]),
             self.row("c", "b"),
         )
-        self.assertEqual([r["source"]["line"] for r in self.check("c")["沿用的候选反证"]], [1, 2])
+        self.assertEqual([r["source"]["line"] for r in self.check("c")["prior_candidate_refutations"]], [1, 2])
 
     def test_candidate_change_not_poisoned(self):
         self.log(
             self.row("a", evidence=[self.ev("candidate_refutation", 1)]), self.row("b", "a", candidate="B")
         )
-        self.assertIsNone(self.check("b")["冻结候选处置"])
+        self.assertIsNone(self.check("b")["candidate_status"])
 
     def test_padded_kind_cannot_credit_recycled_proof(self):
         self.log(
@@ -111,8 +111,8 @@ class RouteCases(unittest.TestCase):
             self.row("b", "a", effect="closed", evidence=[self.ev(" gap_proof ", 1)], review=self.ref(4)),
         )
         result = self.check("b")
-        self.assertEqual(result["关键缺口影响"], "unchanged")
-        self.assertNotEqual(result["建议动作"], "continue")
+        self.assertEqual(result["effect"], "unchanged")
+        self.assertNotEqual(result["action"], "continue")
 
     def test_opposing_target_claims_kept_separate_from_gap(self):
         self.log(
@@ -132,15 +132,15 @@ class RouteCases(unittest.TestCase):
         )
         for key in ("b", "c"):
             x = self.check(key)
-            self.assertEqual(x["建议动作"], "review")
-            self.assertIn("冲突", x["原命题主张"])
+            self.assertEqual(x["action"], "review")
+            self.assertIn("Conflicting", x["target_claim"])
             self.assertEqual(
-                {r["kind"] for r in x["本轮证据"] + x["前序争议证据"]}, {"target_proof", "target_refutation"}
+                {r["kind"] for r in x["evidence"] + x["disputed_evidence"]}, {"target_proof", "target_refutation"}
             )
 
     def test_unchanged_claims_do_not_turn_into_target_refutation(self):
         self.log(self.row("a", effect="refuted", evidence=[self.ev("gap_refutation", 3)]))
-        self.assertIsNone(self.check()["原命题主张"])
+        self.assertIsNone(self.check()["target_claim"])
 
     def test_gap_conflict_retains_both_refutations(self):
         self.log(
@@ -150,25 +150,25 @@ class RouteCases(unittest.TestCase):
             self.row("d", "c"),
         )
         d = self.check("d")
-        self.assertEqual(sorted(i["source"]["line"] for i in d["前序争议证据"]), [1, 2, 3])
+        self.assertEqual(sorted(i["source"]["line"] for i in d["disputed_evidence"]), [1, 2, 3])
 
     def test_nested_project_markdown_not_ignored(self):
         self.log(self.row("a"))
         self.log(self.row("b"), path="working/sub/peer.md")
-        self.assertEqual(self.check()["建议动作"], "review")
+        self.assertEqual(self.check()["action"], "review")
 
     def test_truncation_not_silent(self):
         self.log(self.row("a"))
         (self.r / "truncated.md").write_text('```route-checkpoint\n{"id":"b"')
         x = self.check()
-        self.assertEqual(x["建议动作"], "review")
-        self.assertIn("truncated.md", " ".join(x["待核原因"]))
+        self.assertEqual(x["action"], "review")
+        self.assertIn("truncated.md", " ".join(x["review_reasons"]))
 
     def test_revisit_after_edit_must_reread(self):
         self.log(self.row("a", evidence=[self.ev("conditional", 1)]))
-        d = self.check()["本次快照"]
+        d = self.check()["digest"]
         (self.r / "proof.md").write_text("实际修订第一组。\n")
-        self.assertNotEqual(self.check()["本次快照"], d)
+        self.assertNotEqual(self.check()["digest"], d)
 
     def test_unreadable_directory_does_not_prove_no_peer(self):
         self.log(self.row("a"))
@@ -183,8 +183,8 @@ class RouteCases(unittest.TestCase):
 
         with patch.object(os, "scandir", side_effect=unavailable):
             result = self.check()
-            self.assertEqual(result["建议动作"], "review")
-            self.assertIn("more", " ".join(result["待核原因"]))
+            self.assertEqual(result["action"], "review")
+            self.assertIn("more", " ".join(result["review_reasons"]))
 
     def test_blank_difference_is_not_evidence(self):
         self.log(
@@ -226,14 +226,14 @@ class RouteCases(unittest.TestCase):
             return real(*args)
 
         with patch.object(engine, "route_decision", side_effect=changing):
-            with self.assertRaisesRegex(ValueError, "原件"):
+            with self.assertRaisesRegex(ValueError, "Source"):
                 self.check()
 
     def test_split_utf8_fence_across_read_buffer(self):
         self.log(self.row("a"))
         p = self.log(self.row("b"), path="peer.md")
         p.write_bytes(b"x" * ((1 << 20) - 7) + b"\n" + p.read_bytes())
-        self.assertEqual(self.check()["建议动作"], "review")
+        self.assertEqual(self.check()["action"], "review")
 
     def test_evidence_memo_scoped_to_call(self):
         self.log(self.row("a", evidence=[self.ev("conditional", 1), self.ev("regression", 1)]))
@@ -262,11 +262,11 @@ class RouteCases(unittest.TestCase):
         )
         self.log(a, first, sibling)
         r = self.check("s")
-        self.assertEqual(r["关键缺口影响"], "unchanged")
-        self.assertEqual(r["建议动作"], "review")
+        self.assertEqual(r["effect"], "unchanged")
+        self.assertEqual(r["action"], "review")
         sibling["coverage"]["derivation"] = self.ref(2)
         self.log(a, first, sibling)
-        self.assertEqual(self.check("s")["关键缺口影响"], "narrowed")
+        self.assertEqual(self.check("s")["effect"], "narrowed")
 
 
 if __name__ == "__main__":

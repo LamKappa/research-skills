@@ -1,12 +1,12 @@
-# 接入与验证
+# Connect and verify real clients
 
-客户端需支持相应的[项目 Hooks](https://learn.chatgpt.com/docs/hooks)。让用户检查本项目的 `.codex/hooks.json`、执行路径以及调用的脚本，并在自己的客户端决定是否信任。不要修改全局权限或伪造事件来完成接入。
+Review the client's [project hook support](https://learn.chatgpt.com/docs/hooks). The project owner should inspect `.codex/hooks.json`, its executable paths and the scripts it invokes before deciding whether to trust them. Leave global permissions unchanged. Synthetic events are for isolated tests only.
 
-1. 在同一项目打开两个独立会话。各自查看启动提示，确认实际项目和身份。只有自己的真实会话 ID 可用于 `join`。
-2. 在两侧分别运行 `python3 -B cowork/tools/cowork.py join --session ACTUAL_SESSION_ID --agent ASSIGNED_AGENT_ID`。两个占位符来自刚才的提示和项目配置。再用 `team` 查看分工。
-3. 让第一方在获准的演练里发布一条简短的合成消息。第二方在实际工具事件后先看索引和摘要，确认这两步没有正文已读回执。再读正文并单独答复。第一方核对后关闭自己的请求。
-4. 如需验证上下文压缩后的续接，等待真实的压缩事件，检查当前重点、待答复事项和新消息是否与之前的记录一致。把真实客户端版本和实测范围记录在本地。
+1. Open two independent sessions in the same local project. Confirm the project and actual session ID from each startup notice.
+2. Each participant runs `python3 -B cowork/tools/cowork.py join --session ACTUAL_SESSION_ID --agent ASSIGNED_AGENT_ID` and checks `team`. The hook supplies the session ID. The project configuration supplies the role.
+3. In an authorized trial, have one participant publish a small synthetic finding. After a real tool event the recipient can inspect the index and summary without creating a body read receipt. Then read the body and reply separately. If testing a request, let the requester review the answer and close their dependency.
+4. To validate recovery, wait for an actual compaction event. Compare the restored focus, open questions and fresh notices with the previous record. Document the client version and verified behaviors locally.
 
-`SessionStart`、`PreToolUse`、`PostToolUse` 可返回受限的上下文。`PostCompact` 记录恢复需求。`Stop`、`SessionEnd` 只更新本地观察状态。运行中的工具不保证立即被通知。`doctor` 给出本地诊断，离线事件重放只能验证代码路径。没有客户端事件时保持未验证状态，观察者仍可查 `overview`。
+`SessionStart`, `PreToolUse` and `PostToolUse` may add bounded context. `PostCompact` records the need to restore state. `Stop` and `SessionEnd` only record activity. Hooks cannot guarantee notification during a long-running tool call. A client with no working events remains unverified. Read-only observation through `overview` can still be useful.
 
-当前实现会在本地保存会话标识、项目位置、协作记录和依赖关系。仅向同一台机器上、同一信任范围内的项目参与者使用。检查记录时保留个人目录和标识的私密性。
+The local database stores session identifiers, project location, shared records and dependencies. Use this workflow only within one trusted local project. Take care when sharing logs, screen captures and exported state.
