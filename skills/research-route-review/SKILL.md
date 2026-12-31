@@ -24,7 +24,7 @@ For a durable handoff, use the [checkpoint format](references/checkpoints.md). T
 
 ## Try the example
 
-Run these commands from the skill directory and compare the [three checkpoints](examples/handoff.md) against the [argument](examples/evidence.md).
+Use Python 3.11 or later and the standard library. The checker needs no project history, external service or other skill. Run these commands from the skill directory and compare the [three checkpoints](examples/handoff.md) against the [argument](examples/evidence.md).
 
 ```sh
 python3 -B scripts/check_route.py --project-root examples --plan 'handoff.md#sets'

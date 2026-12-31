@@ -69,7 +69,7 @@ def load(path):
             raise ValueError("file changed")
         raw = data.read(MAX_FILE + 1)
     after = path.lstat()
-    if (len(raw) > MAX_FILE or b"\\0" in raw or not os.path.samestat(before, after)
+    if (len(raw) > MAX_FILE or b"\x00" in raw or not os.path.samestat(before, after)
             or before.st_mtime_ns != after.st_mtime_ns or before.st_size != after.st_size
             or before.st_ctime_ns != after.st_ctime_ns):
         raise ValueError("binary, oversized or changed file")

@@ -1,0 +1,14 @@
+{
+  "id": "meeting-excerpts",
+  "items": [
+    {"id": "domain", "weight": 2, "test": "Is the claim scoped to the actual inputs?"},
+    {"id": "witness", "weight": 3, "test": "Does the proof give one time for every group?"},
+    {"id": "writing", "weight": 1, "test": "Can a reader follow how the time is chosen?"}
+  ],
+  "aggregation": {
+    "paper_count": 2, "reviewer_count": 2, "total_weight": 6, "min_weight": 5,
+    "required_items": ["domain", "witness"], "raw_scores": [0, 1, 2, 3, 4],
+    "spread_review": 3, "opposing_votes_review": 1,
+    "stable_item_margin": 0.5, "stable_total_margin": 2, "strict_votes_against_each": 2
+  }
+}

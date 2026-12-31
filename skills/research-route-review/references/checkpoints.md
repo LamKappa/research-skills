@@ -14,6 +14,38 @@ Record the mathematical conclusion and the open cases in ordinary Markdown. Add 
 
 A source such as `{"file":"evidence.md","line":7,"end_line":9}` uses one-based inclusive lines. For a single line omit `end_line`. Cite ordinary text files within the authorized scope.
 
+## Start your own history
+
+Choose a dedicated folder containing only material you may inspect. Set `PROJECT` to that folder and `CHECK` to the absolute path of [check_route.py](../scripts/check_route.py). In a new `notes.md` file, write the original claim and one block like the one below. Change the example text and identifier to match your actual question.
+
+````md
+```route-checkpoint
+{
+  "id": "first",
+  "route": "Sort jobs by finish time",
+  "candidate": "Keep the last selected finish",
+  "previous": null,
+  "gap_id": "touching",
+  "gap": "May a new job start exactly when another ends?",
+  "effect": "unchanged",
+  "evidence": [],
+  "next": {
+    "kind": "test",
+    "action": "Check two jobs that share only a boundary in the stated input model.",
+    "if_holds": "Permit equality and check the greedy exchange.",
+    "if_fails": "Use strict separation and recheck the example."
+  },
+  "review": null
+}
+```
+````
+
+```sh
+python3 -IB "$CHECK" --project-root "$PROJECT" 'notes.md#first'
+```
+
+Inspect the decision. Append a second checkpoint only after performing the test. Use `"previous": "notes.md#first"`, preserve `gap_id` for the same inference and cite the original evidence. A finite example alone is `regression`, even if it suggests the right convention. Use `gap_proof` for a general argument. A new check does not schedule work.
+
 ## What each kind of evidence can establish
 
 - `regression` describes a finite check. `conditional` needs a further assumption. `local_refutation` eliminates a local claim. `candidate_refutation` eliminates a specified version.

@@ -36,7 +36,8 @@ Try another phrase, such as `latest start`. A useful card should say when the me
 ## 4. Save just the evidence you need
 
 ```sh
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/notebook.XXXXXXXX")" || exit 1
+printf '%s\n' "$WORK"
 ARCHIVE=skills/research-archive/scripts/archive.py
 DRAFT=skills/research-archive/examples/sets.json
 python3 -B "$ARCHIVE" --db "$WORK/notes.sqlite" init
@@ -61,6 +62,16 @@ Try this request with [Research Paper Writing](skills/research-paper-writing/SKI
 
 A precise revision can be short. For arbitrary sets the common time can depend on the pair. For a finite nonempty family of pairwise intersecting nonempty closed bounded intervals, choose the largest left endpoint. Each interval starts at or before that point and intersects an interval starting there, so it ends at or after that point. Closedness gives the shared witness.
 
+The [editable manuscript](skills/research-paper-writing/assets/manuscript.tex) turns this example into a short paper. Its [writing standard](skills/research-paper-writing/references/writing-standard.md) explains how to keep the construction, the guarantee and the counterexample aligned. To see why the reading scope matters, compare the supplied [A](skills/research-paper-writing/examples/pair/A.md) and [B](skills/research-paper-writing/examples/pair/B.md) excerpts using the two illustrative ballots.
+
+```sh
+python3 -IB skills/research-paper-writing/scripts/panel.py \
+  --root skills/research-paper-writing/examples/pair --rubric rubric.json \
+  --paper A=A.md --paper B=B.md --vote r1.json --vote r2.json
+```
+
+B scores 91.67 and A scores 22.92 in the exercise. Both ballots record the counterexample to A. B changes the domain. A high score for B leaves the unrestricted claim refuted. For an actual paper, see the [27 criteria](skills/research-paper-writing/references/rubric.md) and [review instructions](skills/research-paper-writing/references/panel.md).
+
 ## 6. From a policy to a checked certificate
 
 Read the [full certificate standard](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md) in your browser or print it locally. This step needs only Python.
@@ -72,7 +83,8 @@ python3 -IB skills/lean-certificate-batch/scripts/batch.py standard
 The [packing example](skills/lean-certificate-batch/examples/packing/walkthrough.md) proves why a list of box counts is valid and optimal, then checks a concrete proposal. Set `LEAN` to the actual installed SDK's `bin/lean`. The following command works in a fresh output directory and leaves your project alone.
 
 ```sh
-DEMO="$(mktemp -d)"
+DEMO="$(mktemp -d "${TMPDIR:-/tmp}/packing.XXXXXXXX")" || exit 1
+printf '%s\n' "$DEMO"
 python3 -IB skills/lean-certificate-batch/scripts/run_example.py \
   --lean "$LEAN" --out "$DEMO/packing"
 ```

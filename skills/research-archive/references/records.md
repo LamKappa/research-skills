@@ -40,6 +40,8 @@ python3 -B scripts/archive.py --db "$WORK/notes.sqlite" restore meeting-01 --out
 
 ## Exchange a single entry
 
+These commands use the first entry before any correction. After a correction, substitute the current ID shown by `resume`. `show` and `restore` can still read the older ID. New reviews, exports and subsequent corrections require a current ID.
+
 ```sh
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" export meeting-01 --out "$WORK/one"
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" receive "$WORK/one/record.json" --id received-copy
@@ -48,3 +50,23 @@ python3 -B scripts/archive.py --db "$WORK/notes.sqlite" receive "$WORK/one/recor
 `export` writes to a new local directory. It numbers the attachments and keeps their exact bytes. Contents or metadata can still identify people or projects. Check the material and sharing permissions separately. Numbering breaks original relative links. To share a runnable set of linked files, first prepare and review a public path mapping.
 
 `receive` previews the incoming record under a fresh local ID. After review, supply the matching `--apply PLAN`. An imported entry preserves the names received. It cannot reconstruct earlier names. To inspect an older local entry, use `show` with its original ID.
+
+## Append a correction
+
+The [correction example](../examples/sets-correction.json) keeps the same counterexample and clarifies the scope by including the separate interval argument. Start from a notebook in which `meeting-01` is still current.
+
+```sh
+python3 -IB scripts/archive.py --db "$WORK/notes.sqlite" add examples/sets-correction.json
+```
+
+Inspect the replacement ID and both evidence files. Substitute the new preview digest for `PLAN` only if the proposed change is correct.
+
+```sh
+python3 -IB scripts/archive.py --db "$WORK/notes.sqlite" add examples/sets-correction.json --apply PLAN
+python3 -IB scripts/archive.py --db "$WORK/notes.sqlite" resume --topic meetings
+python3 -IB scripts/archive.py --db "$WORK/notes.sqlite" show meeting-01
+python3 -IB scripts/archive.py --db "$WORK/notes.sqlite" find 'pairwise intersection'
+python3 -IB scripts/archive.py --db "$WORK/notes.sqlite" verify
+```
+
+The current record is `meeting-01-revised`. The old one points to its successor in `superseded_by`. The search still returns both. An existing review of the old copy stays attached to it. Use a fresh ID and the revised target for any new review.

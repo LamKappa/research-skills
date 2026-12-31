@@ -28,6 +28,16 @@ When resuming, explicitly supply `--resume` with the original program, input, ra
 
 `verify --out DIR` reconstructs the summary from stored results. Optionally pass a previous `--plan` digest. The `check` field reflects the recorded checker outcome. Keep the original input, software and environment to repeat the computation. Digests cannot authenticate the publisher.
 
+## Check before a restart
+
+Set `WORK` to the parent directory you retained and `PLAN` to the digest printed by the first run. From the skill directory, inspect the saved blocks without starting the program.
+
+```sh
+python3 -IB scripts/compute.py verify --out "$WORK/squares" --plan "$PLAN" || [ "$?" -eq 3 ]
+```
+
+In the [example](../SKILL.md), two completed blocks cover [1,301) and [301,601). The next two cover [601,901) and [901,1001). The final block is shorter. A changed interpreter can still inspect the stored record, but resuming execution requires the original runtime identity. Preserve the earlier files if you need to start a new plan.
+
 ## Limits and exit status
 
 Exit code 0 means a final summary exists. Code 3 indicates partial work. Code 2 indicates an input, execution or verification error. Source files, the input and individual block results are limited to 2 MiB each. Combined block values are limited to 64 MiB, with at most 10,000 nonempty blocks. For results above 4 KiB the report points to `result.json`. Keep actual results in an approved location.

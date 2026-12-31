@@ -16,7 +16,7 @@ Use the completed reading copies the author selected. Preserve their byte identi
 
 For each draft, ask for the exact claim understood, the strongest objection, the location and basis of each judgment, and useful edits. Fix that report before proceeding to the next draft. Only after independent reports are complete should readers consider cross-draft recommendations. A single self-review is still useful when properly identified.
 
-When the task calls for numbers, the [optional scoring guide](panel.md) describes a balanced reading order, paired comparisons, common coverage and disagreement checks. A high mean alone cannot settle a mathematical dispute. Report disagreements, ties, correlated reviewers and weaknesses shared by all drafts.
+When the task calls for numbers, the [27 criteria](rubric.md) and [scoring guide](panel.md) describe a balanced reading order, paired comparisons, common coverage and disagreement checks. A high mean alone cannot settle a mathematical dispute. Report disagreements, ties, correlated reviewers and weaknesses shared by all drafts.
 
 ## Merge by passage
 

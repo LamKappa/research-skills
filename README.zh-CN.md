@@ -12,7 +12,7 @@
 | 接着上次的研究往下做 | [research-archive](skills/research-archive/SKILL.md) | 找回最近一次失败的尝试，看看后来有没有更正。 |
 | 算出结果并能复算 | [reproducible-computation](skills/reproducible-computation/SKILL.md) | 从已完成的分段继续，最后用独立公式复算。 |
 | 使用 Lean 计算证书规范 | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | 按[完整通用规范](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md)制定检查计划，复验原记录并核对传递公理。 |
-| 把已有结果写成论文 | [research-paper-writing](skills/research-paper-writing/SKILL.md) | 改写这段证明，保留共同见证、量词和成本保证。 |
+| 把已有结果写成论文 | [research-paper-writing](skills/research-paper-writing/SKILL.md) | 用[写作规范](skills/research-paper-writing/references/writing-standard.md)整理证明，按[27 项量表](skills/research-paper-writing/references/rubric.md)自评或比较稿件。 |
 | 协调同一项目的多个会话 | [cowork](skills/cowork/SKILL.md) | 哪些问题还在等答复？只查看状态，不加入会话。 |
 
 ## 试一个例子
@@ -48,6 +48,15 @@ python3 -IB skills/research-paper-writing/scripts/papercheck.py \
   --map examples/intervals.json --brief
 ```
 
+也可直接复算[示例评阅表](skills/research-paper-writing/examples/intervals-review.json)。这里有三项材料未提供，剩余权重为 90，折算总分为 92.78。还有一条待澄清意见。脚本按已填的判断算分，数学正确性由读者另行核查。
+
+```sh
+python3 -IB skills/research-paper-writing/scripts/panel.py --single --standard \
+  --root skills/research-paper-writing/examples --paper A=intervals.tex --vote intervals-review.json
+```
+
+以上命令从仓库根目录运行。只下载一个技能时，请在解压后的技能目录中按 `SKILL.md` 操作。
+
 ## 按需安装
 
 在[发行页](https://github.com/LamKappa/research-skills/releases)下载所需技能的 ZIP 和 `SHA256SUMS`。核对摘要后解压，保留完整目录。也可以克隆仓库后使用自带的安装工具。
@@ -79,7 +88,7 @@ python3 -B tools/skills.py install method-cards --project "$PROJECT" --apply PLA
 - **方法卡与研究档案**　可从空目录开始。[方法卡](skills/method-cards/references/save.md)使用普通 Markdown，[研究档案](skills/research-archive/references/records.md)使用独立 SQLite 文件。两者不自动寻找私人笔记。
 - **检索、审查与计算**　在线检索使用 GitHub 的公开接口。路线审查读取指定目录内的交接和相关 Markdown。计算工具执行显式选定的可信程序，见[分段与恢复](skills/reproducible-computation/references/runner.md)。
 - **Lean 计算证书批次**　新项目可[采用随包规范](skills/lean-certificate-batch/references/adoption.md)，已有项目沿用获准的规范目录或可信读取器。冻结批次按原绑定复验。
-- **研究论文写作**　可直接处理已有稿件。另有[只读 TeX 检查](skills/research-paper-writing/references/checks.md)和[多稿评分复算](skills/research-paper-writing/references/panel.md)。
+- **研究论文写作**　内含[写作规范](skills/research-paper-writing/references/writing-standard.md)、[可编辑模板](skills/research-paper-writing/assets/manuscript.tex)、[评分细则](skills/research-paper-writing/references/rubric.md)、[单稿和多稿算分演练](skills/research-paper-writing/references/panel.md)及[只读检查](skills/research-paper-writing/references/checks.md)。只有[实际排版](skills/research-paper-writing/references/paper-style.md)需要 TeX。
 - **Cowork**　可先在临时环境运行 `python3 -B skills/cowork/scripts/demo.py`。启用项目 Hooks、数据库和会话协作需要另按[新项目安装说明](skills/cowork/references/INSTALL.md)操作。演练不启动真实客户端。
 
 ## 测试与打包

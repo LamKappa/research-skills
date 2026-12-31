@@ -12,7 +12,7 @@
 | Resume a line of research | [research-archive](skills/research-archive/SKILL.md) | A local record of attempts, counterexamples, corrections and the evidence behind them |
 | Reproduce a calculation | [reproducible-computation](skills/reproducible-computation/SKILL.md) | Resumable blocks, coverage checks and an optional independent calculation |
 | Start or replay a Lean certificate batch | [lean-certificate-batch](skills/lean-certificate-batch/SKILL.md) | A complete [certificate standard](skills/lean-certificate-batch/standard/CertificateRules.v1.0.md), a Lean axiom audit and a worked proof |
-| Write a mathematical paper | [research-paper-writing](skills/research-paper-writing/SKILL.md) | Proof exposition, a TeX checker, a worked manuscript and an optional 27-item comparison rubric |
+| Write a mathematical paper | [research-paper-writing](skills/research-paper-writing/SKILL.md) | A [writing standard](skills/research-paper-writing/references/writing-standard.md), an editable TeX paper and [27 criteria](skills/research-paper-writing/references/rubric.md) for single or paired reviews |
 | Coordinate Codex sessions | [cowork](skills/cowork/SKILL.md) | Local requests, replies and corrections that preserve each session's own goal |
 
 ## Try it offline
@@ -50,7 +50,20 @@ python3 -IB skills/research-paper-writing/scripts/papercheck.py \
 
 The first prints the full standard. The second reports three claims and six labels. To check an actual certificate, run the [packing example](skills/lean-certificate-batch/examples/packing/walkthrough.md) with an installed Lean 4 SDK. The example proves feasibility and optimality, imports the result and checks its axiom dependencies.
 
+### Score one reading or compare two excerpts
+
+Use the [writing guide](skills/research-paper-writing/references/writing-standard.md) and [editable TeX template](skills/research-paper-writing/assets/manuscript.tex) for a new paper. To see how evidence, omissions and objections affect a score, recompute the [worked review](skills/research-paper-writing/examples/intervals-review.json) from the repository root.
+
+```sh
+python3 -IB skills/research-paper-writing/scripts/panel.py --single --standard \
+  --root skills/research-paper-writing/examples --paper A=intervals.tex --vote intervals-review.json
+```
+
+Expect 92.78 on 90 points of available weight, with one question unresolved. This is a calculation from supplied judgments. The [review guide](skills/research-paper-writing/references/panel.md) shows how to issue a blank form for your own paper and run a paired comparison with two short excerpts.
+
 ## Install one skill
+
+Each skill can run on its own. Inside a single extracted folder use the commands in its `SKILL.md`. The `skills/…` paths on this page start at the full checkout root.
 
 Download the ZIP you want and `SHA256SUMS` from [Releases](https://github.com/LamKappa/research-skills/releases). Verify the checksum and put the extracted skill folder under `.agents/skills/` in a project that [supports skills](https://developers.openai.com/codex/skills/). Keep the entire folder together.
 
@@ -78,7 +91,7 @@ The Python helpers use the standard library. Use macOS or Linux for the full tes
 - **GitHub search** uses public endpoints for online queries. Its [sample catalog](skills/github-search/examples/catalog.md) works offline.
 - **Research notes and computations** use folders and files you select. Only run programs you trust. Keep working data outside shared source directories.
 - **Lean certificate batches** can [adopt the bundled policy](skills/lean-certificate-batch/references/adoption.md) or use an existing project-approved rules directory or reader. A frozen batch retains its original binding.
-- **Paper writing** can work directly with a draft. Its optional [source checks](skills/research-paper-writing/references/checks.md) and [review summaries](skills/research-paper-writing/references/panel.md) run locally on selected files.
+- **Paper writing** can work directly with a draft. The [source checks](skills/research-paper-writing/references/checks.md) and [reviews](skills/research-paper-writing/references/panel.md) use Python alone. Only the [typesetting example](skills/research-paper-writing/references/paper-style.md) needs a TeX installation.
 - **Cowork** has a [disposable demo](skills/cowork/scripts/demo.py). An `unverified_degraded` client status is expected during the demo. Copying the skill leaves project hooks and the coordination database untouched. [Project setup](skills/cowork/references/INSTALL.md) is a separate step.
 
 ## Test and package

@@ -1,5 +1,7 @@
 # Figures, TeX and the reading copy
 
+For a new paper without a venue template, see the [portable layout and build instructions](paper-style.md). Start from the [editable example](../assets/manuscript.tex) or follow the same checks in your existing format.
+
 ## Identify the target version
 
 Keep the author's language, build system and typographic conventions. For a full production pass, locate the main file, included sources, engine, fonts, macros, graphics and bibliography tools. Work on a clean authorized copy. A local suggestion rarely calls for a separate build.

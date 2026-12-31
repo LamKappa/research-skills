@@ -23,15 +23,16 @@ Use `verify` to check the database, history chain and evidence digests. These ch
 
 ## Try a new notebook
 
-From the skill directory, run the [archive helper](scripts/archive.py) in a disposable directory.
+Use Python 3.11 or later with its `sqlite3` module. The helper creates the schema. No database server, existing notebook or account is needed. Run the [archive helper](scripts/archive.py) from the skill directory. This trial prints a disposable work directory. To keep a real notebook, choose a persistent private directory instead and set `WORK` to it before `init`.
 
 ```sh
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/notebook.XXXXXXXX")" || exit 1
+printf '%s\n' "$WORK"
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" init
 python3 -B scripts/archive.py --db "$WORK/notes.sqlite" add examples/sets.json
 ```
 
-The first record describes a [counterexample](examples/sets.json). After reviewing the preview, follow the [save and retrieval steps](references/records.md). Compare it with the [construction for closed intervals](examples/intervals.json).
+In a new shell, return to the skill folder and set `WORK` to the saved directory. Reopen the same database with `resume`. Run `init` only for a new database.\n\nThe first record describes a [counterexample](examples/sets.json). After reviewing the preview, follow the [save and retrieval steps](references/records.md). Compare it with the [construction for closed intervals](examples/intervals.json).
 
 ## Exchange an entry
 

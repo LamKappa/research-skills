@@ -168,3 +168,18 @@ class WriteCards(unittest.TestCase):
         self.invoke("--apply", plan, name="other.md", rc=2)
         self.assertEqual(list(other.iterdir()), [])
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_empty_heading_does_not_consume_the_following_line(self):
+        self.draft.write_text("#\nnot a title\nbody\n", encoding="utf-8")
+        self.invoke(rc=2)
+
+    def test_literal_backslash_zero_round_trips_but_binary_nul_is_rejected(self):
+        body = "# Escape sequence\n\nUse `\\0` in the syntax.\n"
+        self.draft.write_text(body, encoding="utf-8")
+        new = self.invoke()
+        self.invoke("--apply", new["plan"])
+        self.assertEqual(cards.lookup(self.root, [], card="example.md")["text"], body)
+        (self.root/"binary.md").write_bytes(b"# text\n\none\x00two")
+        with self.assertRaises(ValueError):
+            cards.lookup(self.root, [], card="binary.md")
+        self.assertFalse(cards.lookup(self.root, ["text"])["complete"])

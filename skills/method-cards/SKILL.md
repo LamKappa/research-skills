@@ -5,7 +5,7 @@ license: MIT OR Apache-2.0
 ---
 # Method cards
 
-Start with the step that is stuck. What must be chosen? What is visible at that moment? Which choices interfere, what must hold for every input, and what outcome would count as failure? Keep the user's intended next step as the baseline.
+Use Python 3.11 or later. Search and drafting work without any project setup or index. Saving uses a POSIX directory lock on macOS or Linux.\n\nStart with the step that is stuck. What must be chosen? What is visible at that moment? Which choices interfere, what must hold for every input, and what outcome would count as failure? Keep the user's intended next step as the baseline.
 
 ## Find an existing card
 
@@ -26,7 +26,7 @@ Compare the objects, available information, order of decisions, cost and quantif
 
 Recommend up to two cards that change the next step. For each, give its relative path, the part that applies, any missing condition and a test that would distinguish the outcomes. If a card adds nothing to what the user already knows, leave it out.
 
-For example, the [three-day counterexample](examples/cards/pairwise.md) shows why pairwise availability alone cannot guarantee a common meeting time. The [endpoint method](examples/cards/common-time.md) works when every group has one closed interval. Check continuity before transferring it.
+For example, the [three-day counterexample](examples/cards/pairwise.md) shows why pairwise availability alone cannot guarantee a common meeting time. The [endpoint method](examples/cards/common-time.md) works when every group has one closed interval. Check that each group supplies one nonempty closed interval on the same time axis before transferring it.
 
 ## Record a gap or write a card
 

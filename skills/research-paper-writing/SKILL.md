@@ -1,6 +1,6 @@
 ---
 name: research-paper-writing
-description: "Turn existing mathematical or theoretical algorithmic results into a paper. Use for proof exposition, semantic edits, manuscript restructuring, explaining Lean or certificate evidence, comparing drafts and drafting responses to reviewers."
+description: "Turn existing mathematical or theoretical algorithmic results into a paper. Use for proof exposition, semantic edits, manuscript restructuring, explaining Lean or certificate evidence, scoring a manuscript, comparing drafts and drafting responses to reviewers."
 license: MIT OR Apache-2.0
 ---
 # Write a mathematical paper
@@ -8,6 +8,10 @@ license: MIT OR Apache-2.0
 Establish the intended reader, exact version and allowed source material. Preserve the manuscript's language, notation and genre unless the author asks for a change. Keep three things distinct throughout the work. What does the original problem ask? What does the draft claim? What do the available proofs and evidence actually support?
 
 Deliver the requested prose first. If a proof is missing, identify the precise gap or state the necessary condition. A missing detail in one excerpt leaves the rest of the manuscript unknown.
+
+[Writing standard](references/writing-standard.md) · [Editable TeX template](assets/manuscript.tex) · [27 scoring criteria](references/rubric.md) · [Worked reviews](references/panel.md)
+
+All writing and scoring guides are included. Use them directly without software. Optional checks require Python 3.11 or later and its standard library. Only typesetting the TeX examples requires a TeX installation.
 
 ## Choose the smallest useful workflow
 
@@ -19,13 +23,22 @@ Deliver the requested prose first. If a proof is missing, identify the precise g
 
 **Notation, pseudocode, tables or appendices.** Check [objects, units and execution order](references/notation.md). Distinguish information available to a program from quantities used only in the analysis.
 
+**Scoring one draft.** Set the reading scope, record a judgment and evidence for each [criterion](references/rubric.md), then use the [single-review procedure](references/panel.md). To reproduce a filled example, run this command from the skill directory.
+
+```sh
+python3 -IB scripts/panel.py --single --standard --root examples \
+  --paper A=intervals.tex --vote intervals-review.json
+```
+
+The sample reading scores 92.78 with a question still open. A number summarizes the entered judgments. It cannot settle a disputed proof.
+
 **Comparing or combining drafts.** Match the mathematical claims before choosing individual passages. See [draft comparison](references/comparison.md) and the optional [paired scoring procedure](references/panel.md). Existing scores stay attached to the copies actually reviewed.
 
 **Lean or computation certificates.** Write the target independently, then inspect the [connection between claims and evidence](references/verification.md). Give readers an argument they can follow without operating a proof assistant.
 
 **Revision, errata or responses.** Keep the reviewed version fixed while evaluating objections. Use [review and revision](references/revision.md). Cite each comment number and both old and new locations. State what was checked again.
 
-**Figures, TeX and submission copies.** See [production](references/production.md) and [read-only checks](references/checks.md). From this skill directory, inspect the teaching manuscript without running TeX.
+**Figures, TeX and submission copies.** Start with the [portable layout](references/paper-style.md) when no format is specified. See [production](references/production.md) and [read-only checks](references/checks.md). From this skill directory, inspect the teaching manuscript without running TeX.
 
 ```sh
 python3 -IB scripts/papercheck.py --root . \

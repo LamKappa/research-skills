@@ -1,6 +1,6 @@
 # Search, retrieval and evidence
 
-Run the commands from the skill directory. Search records contain the query and time. Keep them outside shared repositories.
+Run the commands from the skill directory. Search records contain the query and time. Keep them outside shared repositories. The example creates a disposable output directory and prints its path. For a lasting record, choose a new private directory and set `OUT` to it. To resume later, restore that same variable and return to the skill directory.
 
 ## Try the snippet ranker offline
 
@@ -14,7 +14,8 @@ Expect two results. Row 7 covers intervals. Row 8 covers general sets and remain
 ## Search public repositories
 
 ```sh
-OUT="$(mktemp -d)"
+OUT="$(mktemp -d "${TMPDIR:-/tmp}/repo-search.XXXXXXXX")" || exit 1
+printf '%s\n' "$OUT"
 python3 -B scripts/search_repositories.py '"pairwise intersection" in:readme' \
   --pages 2 > "$OUT/search.json"
 ```

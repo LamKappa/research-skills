@@ -5,6 +5,8 @@ import argparse
 import json
 import sys
 from pathlib import Path
+# Isolated Python does not put the script directory on the import path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from provenance import (
     blocks, fresh_read, read_checkpoint, checkpoint_index, evidence_span, locator_key, normalized,
     other_histories, parallel_uses, project_path, sha, strict_json, used_at,

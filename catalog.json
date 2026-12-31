@@ -4,7 +4,7 @@
     "cowork": {
       "files": {
         "LICENSE": "bb3f64c5046958d9c583ce644d977f7156c611686b73567712812f54d08ce8d4",
-        "SKILL.md": "258887b871825bf4aafe196cef2f7b10cbdff4a55b6bed23a045a72a7d3bcd92",
+        "SKILL.md": "378deda1b743b37b9d22d4a42154ebf3a66db1b92d7558749a895550bed4f89a",
         "agents/openai.yaml": "2d12393f6318dfa46af723dae95d9bcde7c8aa73ea52602ff4e1dabc7e09518a",
         "examples/minimal.toml": "fce7adb99034ea4e6f7ff7a506196408c2a9864162df4353cf635790804e20ba",
         "examples/pair.toml": "79c8df5206ddbfa6f288025bf4f4d9a0209b5685e65f5eb9b4baab6b199e6828",
@@ -12,10 +12,10 @@
         "examples/writing.toml": "36570edb9552fee5d3e2598d51fe03b7ae2206671f5fa65ac233838f5463ed3b",
         "install.py": "7592bcc1c3bb0838683ac8ef154dd9e6b8c1b8751d20c1a09e3f54d917c991b5",
         "references/CLI.md": "457558f12eb7ed8ade27e3ea265feb0e41d10b1211bb61a3d0e60fc00e04c84f",
-        "references/INSTALL.md": "6105cba0c332fa4eaff71393561e125548634ecce83376abf1ece8a7f824fedc",
+        "references/INSTALL.md": "3cf1d8a475ca6aba23feabd87459720ba27dd56fd2af0642b45dd95471a3e390",
         "references/INTEGRATION.md": "9b3b99f7b4f63c9b11c5d3b9b79400492f1894d498755d32ec0eebbc441d6092",
         "references/OPERATIONS.md": "03e29f4b54b34339d3bda91875cfa14c340b6ca7e33fb0607507dd74bc4d35a3",
-        "references/ORIGIN.md": "1c6246a88dbd2f074ce4fba9ffc9fcd86c86e4080c259b96e4b091bdedff3fcb",
+        "references/ORIGIN.md": "b597958bd41fbee37e16fc09690e9eeca05c4c1317ed4e8901a7088cf2b1407c",
         "references/WATCH.md": "a1bc997ab267b32a8281f8db13262e17448e10f520292403a1a31e25889a449d",
         "references/WORKFLOW.md": "29ae954bec39d049dca0c48b277a1eca54e17942d052c95d931cbb68709e9254",
         "scripts/cowork.py": "f6503c2be9e340706f4aac9545507884edd65ef26e7558e1aeab9ac8b53754ff",
@@ -50,13 +50,13 @@
     "github-search": {
       "files": {
         "LICENSE": "8c608af667993aacead7295896bcf8f81b3cfa22112aece484bc12ffbb60159e",
-        "SKILL.md": "91a1eb0ad7a26002d2cecbe7c53447b445a11b1a0554aac425f0d5c564b4a48f",
+        "SKILL.md": "7382f9a0ec43e811225b6f61d90da35a92c12fba00b7ebe6b7c8de444b015079",
         "agents/openai.yaml": "0e07edd1dc59db16ec81581ef261defa4faa91fd32a460f67f9435e7f6c0bbe3",
         "examples/catalog.md": "4483743834562bbbdd6fac02a68d3f4febf232b5b4b50e23bb4e6522267a79b4",
         "examples/closed-intervals.md": "eb2b9df535c62de919bd9e092ade7855efbcfa905a89ea7cbdfc4e3be00b5559",
         "examples/sets.md": "eddd2e50cc74d5a0b49cff3b5d0e4f5c63670adfce9428a0545a97ea983bef0d",
-        "references/search.md": "8f4ede7ba1e16b9f6c04d65c5158eddaea88618e1dfc5ffdcf09a12f2745ee91",
-        "scripts/fetch_readmes.py": "0a6d6b30df0862e25641d76550196c6d08eea4f49ece5d3f41ff51c388ae674c",
+        "references/search.md": "5cbda501d8ab04cae930785a46599bc0f47977e19a0494a23071e0c73a0fba82",
+        "scripts/fetch_readmes.py": "4ef05efd2e646c9a5d9ba37bab514f3b832779769b08c9e94848d3032e4c9aac",
         "scripts/search_repositories.py": "f65eef7a36dae6be799fe406359cb1ab7076ff8267af9694d1e4d9c717f45a6f",
         "scripts/triage_markdown.py": "2f3103820c331a44d437079c5280b32f9b7e3a96ad138af58c5df7e023eec00f"
       },
@@ -76,7 +76,7 @@
         "examples/packing/Review.lean": "c138b9fbb0c5a94fd9d9513b296cb2375a2fd23ca5ddcc22362aed38ae675e02",
         "examples/packing/Task.lean": "3e2f3b1301b9836f3ef45070ec977606757772eb0f4241e3a689df4dcbce9a6b",
         "examples/packing/scope.json": "eb3bcd41f13e0193803fbc3b977a58e5b0cff5778dd80007689268b824ad4b55",
-        "examples/packing/walkthrough.md": "81b876a01825581d6b99c33f51c2479363b175870440f27193d78270fa02a8d4",
+        "examples/packing/walkthrough.md": "e669d93e9bfe7e02e707462853cdf0a918f1d3a7caf578a2033bcc2fdb4deab6",
         "examples/rules/index.json": "466e19d1025b0edeb4aefafe6bdc2293517a10c3bcaa3854bce2d7b678634474",
         "examples/rules/review.txt": "f382085914e9b4741615b707d423a8c01c7ab1cebce97d42f6954d830575efae",
         "examples/rules/v1.md": "430a889735dfd6d5bd90f759f554133ff531f3cc3e70a6b3676f05366f1b6092",
@@ -98,28 +98,28 @@
     "method-cards": {
       "files": {
         "LICENSE": "8c608af667993aacead7295896bcf8f81b3cfa22112aece484bc12ffbb60159e",
-        "SKILL.md": "d152d64a9b59ed74e2a0c706077c95fb3f4cb0b14ec6090c18843130007a91f0",
+        "SKILL.md": "d74a07526db7027b08e7ce9fa03ab52acf32859873f55176fd9fe8d068b96d39",
         "agents/openai.yaml": "ca95109d04822a9199bbf6e643ec4b3a8e0b0182a7fd64955c4f271a2d36c560",
         "examples/cards/common-time.md": "f7ae08f46cc8fe309ffa21b3ff3862db8e6e67233e966c97faf8da2e0e104dc0",
         "examples/cards/pairwise.md": "3568742c17bd6c142501c3e4db42941fec7f98764fc4eaf79406b7d024f0433a",
         "references/cards.md": "8051a42caea87e0e05158839cdc646bc1792145f2de46311c3fa1ee512c1b719",
         "references/library.md": "c9797edfada8c1bc350a4ffd744c9aa2db0e99456c8daa4702021983e3d264b6",
-        "references/save.md": "2221686e24f0572450beb609e282148fd3d7b0a7aba023e9bf75783a80e474ad",
-        "scripts/cards.py": "e60b4d982653e220840f9bc97342f1719e69ce9a59268a59afc3789aebe9a680",
-        "scripts/write_card.py": "5e1e43fdc70dcb251885996f4a7335bb751e8268956813b61f2c86ce995df470"
+        "references/save.md": "088b924541d29fb77c1814c3616ea2ee8d74b97a49c541c1c7c84cd7ab83eec0",
+        "scripts/cards.py": "1d236d82cad8c9057a7910eed859cc7cbc127f90f7d6a03f5a0d84ee32cc88e7",
+        "scripts/write_card.py": "dda495b575220d9304866cec859756ffcda84f85f80577a066815b2b597fb109"
       },
       "license": "MIT OR Apache-2.0"
     },
     "reproducible-computation": {
       "files": {
         "LICENSE": "8c608af667993aacead7295896bcf8f81b3cfa22112aece484bc12ffbb60159e",
-        "SKILL.md": "f73faaa1995f73243a470022cc5738eaa30233eea14d42ac1a15a497554f0f1d",
+        "SKILL.md": "1f3ac7f435619db928a0a41969c0fc224dc0cc245ef5919109ce06f7e26c5a54",
         "agents/openai.yaml": "6cfcc5a13d33a96d01cf4c40a8b5939f04387ed3723b32c82d9991dfab032e38",
         "examples/check_squares.py": "5c1e5d29d18104870f279120dcbbe53237f8171b318d2e5c5cda5b04da2e5b7f",
         "examples/input.json": "d006c28e8dad8c8b7d2da4e2c2be405964cc7eae9260b9e54b09f11dfeb8e783",
         "examples/squares.py": "9b46b536e6ebc13f25dd06cd601da03603f19261e05f672a025ca2b3b72b6af3",
         "references/methods.md": "821baeca9ec7deb1990b362274d2dff2713553d57ea5061cd69a8dc4ce99e3b0",
-        "references/runner.md": "f5b9652862e9cf5918199878c4826d8f7c9a4b6212c68e94885442a6168904f5",
+        "references/runner.md": "ec12f6658aadd1cf1ff5f49c10d888494a7c849e2d7d01f19e21cf42753db10f",
         "scripts/compute.py": "0b96d35c52a57ce07157f0d3f77c0404b23eda106649ec586581051901915b20"
       },
       "license": "MIT OR Apache-2.0"
@@ -127,13 +127,14 @@
     "research-archive": {
       "files": {
         "LICENSE": "8c608af667993aacead7295896bcf8f81b3cfa22112aece484bc12ffbb60159e",
-        "SKILL.md": "6ece0c66b87343fe2c77e8cb2bea21447038dd22fba2ff0193e12c73c3076995",
+        "SKILL.md": "c02427722c46e93e075a31cc8f139741f714949855b199b10a4577a728ca47f9",
         "agents/openai.yaml": "ee5d2e62c7aa4a5a958a2ff6285dbb4f63066642cdc238855bd94dc5707af50f",
         "examples/argument.md": "f18cf8ec867f2e21d14a26c3c8dbb845d83e8e3bf6aac7b7d335d63af01d296e",
         "examples/days.txt": "0d8e26fdb5f4cb15e2cae19e7d5eafca072a178d0bf60576010b19fddf387860",
         "examples/intervals.json": "ebcc60e39b0110dd4b789fd7e2a284df2966312b9bffc5ff4d08f94a39f33848",
+        "examples/sets-correction.json": "edb62b8e09d7b3b4e10e44c5de7c288d83728560d768777e5ea2b175e68c03a8",
         "examples/sets.json": "a9cbca948a27d8edb0018c0aa5d9837027cf7d1f52bf60dbeb2d465e017d99db",
-        "references/records.md": "4b6334f471ae38c87dbb1d1d06ad4a214169e87b4c901593675fd92994a5be78",
+        "references/records.md": "6452d9c3ab9b3d9d34d639eb76c617444d3ac868ff1eea7b49a6f65a28f0c6aa",
         "scripts/archive.py": "8c1dd3c07e7c517e1f6dd7adf3608a888630e3d07033afa11fb671d7a93c7c32"
       },
       "license": "MIT OR Apache-2.0"
@@ -143,27 +144,37 @@
         "LICENSE": "0681858bd9cbab18d5ec503cb5fd64d5aabdb77d7e876e058aa13a64c5c7a3b7",
         "LICENSES/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
         "LICENSES/MIT.txt": "bf380044e3c9107a0b498645e377c65d55d0091595709c97a5563f050e97a748",
-        "SKILL.md": "9d01eab71fcec971fa6538295a3448f0045e5f902b89b375beae120b3c50b254",
+        "SKILL.md": "ce013b5149c04f9bb4ed122cdf9d8b696bec82cf1eef54644eff40dac3af5600",
         "agents/openai.yaml": "fe4969296c7099072c904824249b9d849a711a119d675c3c34d7de720d12234e",
+        "assets/manuscript.tex": "ffbda192e1caadddad5bcb018e38cebc2ef6ed53351fdaaaeeb27f4ce1b87066",
         "assets/panel.json": "d89e44efab12d9e1621c2226b4b215a70337c7e0d9a75bf55ec5320504838188",
         "assets/worksheet.md": "82b8015868391c1d2eb7e646e82f695dc8613bbca8bf1bb0f2d2a47392ffe4d6",
+        "examples/intervals-review.json": "162864820c6a7acd04da1b10719ce4bde0f9c5f6e2084bd0ac20860436667a94",
         "examples/intervals.json": "37b47c6d4618b85caa00399791e5e90997e970f41e997e102f73fe6875ba4008",
         "examples/intervals.tex": "9070a3536cf8c35b30b48715756d5156728c8a30f99033afd5c35d2c979e6566",
+        "examples/pair/A.md": "4be8a45203d064c76076a24d9e2688e3b60b2764ec96d5fb2bebc45bba411830",
+        "examples/pair/B.md": "5b6d9b733a6e038da59f07e260929734436da5a1ccd03a998da287314cbe8177",
+        "examples/pair/r1.json": "440d9ad74a626a94e90b0343f901e0d68f893c25b8a3d9f7ef210a8e66a78ed7",
+        "examples/pair/r2.json": "5d0c17b5640914b58c5d68455626a1f9cbebbe8508f272fd48cd0f885910a392",
+        "examples/pair/rubric.json": "35114f4cf41e2177c5d13f6dd8dee699f5626942a58c2e8f178b0cf0a8b2d258",
         "references/algorithms.md": "4498281796c4606e9a1ce7196b02579ac54c0441dfdd8cca6dd13f076ca8416e",
         "references/checks.md": "a88189d5aa7abfab58764a480efd49c3eaff434b673b9de73ba1debc07eebf3c",
-        "references/comparison.md": "d7401b64dfddd8095fee3f41e2e7ab553f5a96c46309ae36e38c5d30785f60cc",
+        "references/comparison.md": "f6aacd42572647e0c3b95174fcd260016f27300108be1cec126826ac09fccd12",
         "references/interfaces.md": "6fd6048d4e51c311cb9d6f69b8c85793e6adb3b56ce663098bb00960d741631b",
         "references/manuscript.md": "f9740eefac6d3613632d4943864d8db324b769a1e870c43b9b22ca5dd61e5bfd",
         "references/notation.md": "9f617c3bac0558ba120f981559a2de17d24bfbefd1c883eb42b7690b3033e276",
         "references/opening.md": "3e410ca9806bf8f1f3d1447f4344e6497e5711bc692482cc9816a06191d1417a",
-        "references/panel.md": "fa9bb83313c03833a76547b785b3edbf16ebea31d2186e9db220c84856465767",
-        "references/production.md": "910774f78f5bf233e19cf70fd06afb5b3ad1fd4b4322cd681fd5222b84e6d2ba",
+        "references/panel.md": "511891c4f917a2c0e804ad151bb019fd689855dea040717729f6c2061e679f97",
+        "references/paper-style.md": "d0d629a58a3ab636bc581c13517fbceb5b8e3a12fc8b4099d467025f65a50ce4",
+        "references/production.md": "9d1aba7ccd4cec8facb7bc872f36d95fb928a478fdd95995ea78ed1b9778bd0e",
         "references/readers.md": "1018e9fdb51cb9a31eb07a03edb3cbe5977b0638203590b56aac7383b9afeedc",
         "references/revision.md": "eb05d8d2771f47bae16910f644b72dc1d6fff7a7d494cdc91e252525b7d2acf7",
+        "references/rubric.md": "547e2f2746ae4887e7b90df8fb543cc6dbe44b12882c8959628e27eaf490d5ee",
         "references/sources.md": "4ee2b27644968a198ad9dc535fcb2a5e929bc24971184ea05d480e4624f386fb",
         "references/verification.md": "849d2206702682dde365ebdba6124f369724a49aecfa39ec079ae4b1e4d819d0",
         "references/worked.md": "6dd736791f0efc7dea7461183e34eb3603fcf1e474bad130f4b1240309db8927",
-        "scripts/panel.py": "6de345d66b4b12f6e8328088d11aca88e47677dd0f8bb25f86d399660a0e926b",
+        "references/writing-standard.md": "ea96992b51e5b3a36f65f97b1ab9afdb751921d257a9a019891e95690969eb2f",
+        "scripts/panel.py": "6fa8c1f53d5f99f2a4da1d12bd7272605b29358f78ee2baa56578e9e9373b4cf",
         "scripts/papercheck.py": "adcef6ec8194043dcb4ef84b457a38a2a2d225708c6257c29d91ed83d315d76d"
       },
       "license": "MIT OR Apache-2.0"
@@ -171,16 +182,16 @@
     "research-route-review": {
       "files": {
         "LICENSE": "8c608af667993aacead7295896bcf8f81b3cfa22112aece484bc12ffbb60159e",
-        "SKILL.md": "860a69f4b5fac0489ab4b2e7e7ecda38986797940afe2a886537e6c51244ee33",
+        "SKILL.md": "8ee3a7dc32984d13443a72c780c56a5ce4d4fa96389c8bac8176456c42ed0a51",
         "agents/openai.yaml": "e15cb1091270955d4c143eb79ca6479882c0eeea293b5d67dede25ab82bfbfb3",
         "examples/evidence.md": "5da03a22980d82af9966f79d2fc6dc97dcc930da2009eb31811c9001136cf2c1",
         "examples/handoff.md": "106aa9b61f1fb44a5f40b947772043db8b49af8b7e422807552fb0004cf8f18b",
-        "references/checkpoints.md": "76bebd9a0acbcdb5124d57e1b3ca958a4d4bd383589226306870adfaff9cc4f4",
-        "scripts/check_route.py": "2360ae19ebd80f69dd406472a71562ba5f3ffb285ac93da2ed095f41a1b3958f",
+        "references/checkpoints.md": "53a0acb745d1842ce87f06c84cf68d16393424425356b2759f16dcf2077c4d38",
+        "scripts/check_route.py": "15d5c0065c0b48cad798faaacc8ce7dc230f2f7ac2d6890d8fc459145ead7400",
         "scripts/provenance.py": "0b8790fcb77ec9a0f6b297e3280989d6d98dff86d4002385b3eb3d0f6bc38948"
       },
       "license": "MIT OR Apache-2.0"
     }
   },
-  "version": "0.4.0"
+  "version": "0.5.0"
 }

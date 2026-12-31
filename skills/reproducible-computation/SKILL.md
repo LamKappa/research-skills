@@ -18,13 +18,16 @@ Return the value, object or experimental conclusion the user requested. Explain 
 
 For independent integer ranges and a trusted single-file Python program, see the [block runner](scripts/compute.py) and its [input format](references/runner.md). For a multi-file program, specialized software or accelerator experiment, keep the existing project entry point. Check the same ingredients, including version identity, coverage and the verification method.
 
-Try the example from this directory. The first command deliberately stops after two blocks with exit code 3. Run the second command separately to finish the remaining two blocks.
+Use Python 3.11 or later with the standard library and POSIX file locking on macOS or Linux. The example needs no external solver, account, accelerator or cluster. Run it from this directory. The first call deliberately stops after two blocks with exit code 3. The shell checks for that status so the example also works with `set -e`.
 
 ```sh
-WORK="$(mktemp -d)"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/blocks.XXXXXXXX")" || exit 1
+printf '%s\n' "$WORK"
 python3 -B scripts/compute.py run --program examples/squares.py --checker examples/check_squares.py \
-  --input examples/input.json --out "$WORK/squares" --start 1 --stop 1001 --size 300 --combine sum-int --limit 2
+  --input examples/input.json --out "$WORK/squares" --start 1 --stop 1001 --size 300 --combine sum-int --limit 2 || [ "$?" -eq 3 ]
 ```
+
+Expect `partial` with `next_start` equal to 601. Save the printed directory and the `plan` digest before leaving this shell. For work you need to retain, set `WORK` to a persistent private directory before the first run. In a fresh shell, return to the same skill directory and set `WORK` to the directory you saved. Keep the same interpreter and files. Do not create a new temporary directory when resuming.
 
 ```sh
 python3 -B scripts/compute.py run --program examples/squares.py --checker examples/check_squares.py \

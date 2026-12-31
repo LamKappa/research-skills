@@ -22,7 +22,7 @@ From the skill directory, use the following commands if `lean` already selects t
 ```sh
 SDK="$(lean --print-prefix)" || exit 1
 LEAN="$(python3 -IB -c 'from pathlib import Path; import sys; print((Path(sys.argv[1]) / "bin/lean").resolve(strict=True))' "$SDK")" || exit 1
-WORK="$(mktemp -d)" || exit 1
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/packing.XXXXXXXX")" || exit 1
 python3 -IB scripts/run_example.py --lean "$LEAN" --out "$WORK/packing"
 ```
 

@@ -1,0 +1,196 @@
+{
+  "corrections": [],
+  "fusion": [],
+  "mode": "single",
+  "order": [
+    "A"
+  ],
+  "papers": [
+    {
+      "claim": "One deterministic run returns an optimum and the identifiers of a compatible schedule for signed integer weights in the stated word model.",
+      "coverage": "Illustrative source-only reading of intervals.tex, lines 1–146. No prior draft, external slides or rendered PDF supplied for this exercise.",
+      "id": "A",
+      "issues": [
+        {
+          "key": "position",
+          "item": "B04",
+          "level": "Q",
+          "scope": "local",
+          "loc": "intervals.tex 72–76",
+          "argument": "Could readers interpret the figure's row number as an original identifier?"
+        }
+      ],
+      "items": {
+        "A01": {
+          "score": 2,
+          "loc": "intervals.tex 26–29",
+          "why": "The opening explains the prefix idea. The explicit objective and cost appear later.",
+          "edit": "Say maximum total weight and give the time bound in the opening."
+        },
+        "A02": {
+          "score": 3,
+          "loc": "intervals.tex 26–29, 46–47",
+          "why": "The difficulty of recovering the actual jobs is clear. Its practical effect is implicit.",
+          "edit": "Mention that a value alone cannot specify which jobs to accept."
+        },
+        "A03": {
+          "score": 4,
+          "loc": "intervals.tex 79–85, 108–113",
+          "why": "Without the prefix lemma the include branch would need a different subproblem.",
+          "edit": "Keep the link between the prefix and the recurrence."
+        },
+        "A04": {
+          "score": null,
+          "loc": "intervals.tex 20, 144–145",
+          "why": "No previous version is part of this exercise.",
+          "edit": "Compare versions only if an earlier reading copy becomes available."
+        },
+        "A05": {
+          "score": 3,
+          "loc": "intervals.tex 98–106",
+          "why": "The classical recurrence is attributed and the change in weight assumptions is explicit.",
+          "edit": "State in one sentence what the cited formulation returns."
+        },
+        "B01": {
+          "score": 4,
+          "loc": "intervals.tex 32–41",
+          "why": "The model gives identifiers, endpoints, weights, feasibility, the empty choice and machine operations.",
+          "edit": "Preserve the half-open convention."
+        },
+        "B02": {
+          "score": 4,
+          "loc": "intervals.tex 91–95",
+          "why": "One deterministic run produces both a value and identifiers under both bounds.",
+          "edit": "Retain the joint guarantee."
+        },
+        "B03": {
+          "score": null,
+          "loc": "intervals.tex 99–100, 139–143",
+          "why": "The cited slides are outside this reading. Their actual contents were not examined.",
+          "edit": "Compare the cited pages and their hypotheses before relying on the attribution."
+        },
+        "B04": {
+          "score": 3,
+          "loc": "intervals.tex 43–45, 130–135",
+          "why": "Sorted positions and original identifiers differ. The figure uses positions, which a reader can miss.",
+          "edit": "Add a reminder in the caption that row numbers are sorted positions."
+        },
+        "C01": {
+          "score": 4,
+          "loc": "intervals.tex 43–45, 115–121",
+          "why": "Finish ties use identifiers. Recovery omits on a tie and stops at zero.",
+          "edit": "Keep both tie rules."
+        },
+        "C02": {
+          "score": 4,
+          "loc": "intervals.tex 32–45, 115–116",
+          "why": "The entire list is known before sorting. Prefix values precede their use.",
+          "edit": "Keep the offline input model."
+        },
+        "C03": {
+          "score": 4,
+          "loc": "intervals.tex 115–126, 130–135",
+          "why": "Every selected position emits its stored original identifier. The example recovers 3, 5, 4.",
+          "edit": "Retain both position and identifier traces."
+        },
+        "C04": {
+          "score": 4,
+          "loc": "intervals.tex 38–41, 123–127",
+          "why": "The magnitude bound fits the stated word width and both the sort buffer and output are counted.",
+          "edit": "Keep the fixed exponent in the input model."
+        },
+        "D01": {
+          "score": 4,
+          "loc": "intervals.tex 79–85, 97–122",
+          "why": "The prefix lemma supplies the two branches, followed by an invariant for recovery.",
+          "edit": "Preserve this dependency order."
+        },
+        "D02": {
+          "score": 4,
+          "loc": "intervals.tex 108–113",
+          "why": "The use of the lemma keeps the same finish ordering and endpoint convention.",
+          "edit": "Keep the reference adjacent to the removal step."
+        },
+        "D03": {
+          "score": 4,
+          "loc": "intervals.tex 82–85, 108–113",
+          "why": "Deletion maps a schedule containing i to the prefix. Insertion maps any such prefix schedule back.",
+          "edit": "Keep the converse even for negative weights."
+        },
+        "D04": {
+          "score": 4,
+          "loc": "intervals.tex 105–113",
+          "why": "Every compatible schedule belongs to exactly one of the two membership cases.",
+          "edit": "Keep membership as the partition criterion."
+        },
+        "D05": {
+          "score": 4,
+          "loc": "intervals.tex 115–122",
+          "why": "At termination the remaining optimum is zero, so the emitted weight reaches the optimum of the full list.",
+          "edit": "Retain the original target in the last line."
+        },
+        "D06": {
+          "score": 3,
+          "loc": "intervals.tex 43–45, 83–85, 116, 136–137",
+          "why": "Equality, ties, empty inputs and negative weights are addressed. A zero-weight tie is implicit.",
+          "edit": "Show that the tie rule may omit a zero-weight job."
+        },
+        "D07": {
+          "score": 4,
+          "loc": "intervals.tex 115–122",
+          "why": "The index decreases and the emitted weight plus the remaining optimum stays fixed.",
+          "edit": "Keep both the invariant and the decreasing measure."
+        },
+        "E01": {
+          "score": 4,
+          "loc": "intervals.tex 99–113, 129–135",
+          "why": "The last comparison is 3 + 9 against 9. The recurrence justifies both alternatives for every prefix.",
+          "edit": "Keep the last comparison next to the trace."
+        },
+        "E02": {
+          "score": 4,
+          "loc": "intervals.tex 98–113, 144–145",
+          "why": "The recurrence is cited but also proved in the text. No formal result is claimed.",
+          "edit": "Keep the evidence boundary explicit."
+        },
+        "E03": {
+          "score": 3,
+          "loc": "intervals.tex 79–85, 108–121",
+          "why": "The proof names the prefix lemma. The return from the lemma to the consumer needs a short search.",
+          "edit": "Add a forward pointer to the recovery argument."
+        },
+        "F01": {
+          "score": 3,
+          "loc": "intervals.tex 43–47, 79–85",
+          "why": "The illustration separates the definition of the predecessor from its first proof.",
+          "edit": "Restate what p(i) denotes at the lemma."
+        },
+        "F02": {
+          "score": 4,
+          "loc": "intervals.tex 49–77, 82–85",
+          "why": "Open and filled endpoints and the overlapping pair explain which equality permits adjacency.",
+          "edit": "Retain the textual description of the endpoints."
+        },
+        "F03": {
+          "score": null,
+          "loc": "intervals.tex 1–16",
+          "why": "A TeX preamble alone does not show the rendered pages.",
+          "edit": "Inspect the typeset copy before assigning a layout score."
+        },
+        "F04": {
+          "score": 3,
+          "loc": "intervals.tex 72–76, 130–135",
+          "why": "The word job can refer to a sorted row even when original identifiers are also in view.",
+          "edit": "Use sorted row in the trace and identifier for the output."
+        }
+      },
+      "status": "complete"
+    }
+  ],
+  "papers_sha256": {
+    "A": "9070a3536cf8c35b30b48715756d5156728c8a30f99033afd5c35d2c979e6566"
+  },
+  "reviewer": "example",
+  "rubric": "algorithm-manuscript-1",
+  "rubric_sha256": "d89e44efab12d9e1621c2226b4b215a70337c7e0d9a75bf55ec5320504838188"
+}

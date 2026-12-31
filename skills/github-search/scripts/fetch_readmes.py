@@ -11,12 +11,15 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import sys
 from stat import S_ISREG
 from tempfile import NamedTemporaryFile
 from urllib.error import HTTPError, URLError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, build_opener
 
+# Isolated Python does not put the script directory on the import path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from search_repositories import NoRedirect
 
 API = "https://api.github.com"

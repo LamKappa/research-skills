@@ -1,0 +1,12 @@
+{
+  "id": "meeting-01-revised",
+  "topic": "meetings",
+  "kind": "correction",
+  "replaces": "meeting-01",
+  "title": "The three-day obstruction and its interval boundary",
+  "claim": "Pairwise intersection of three finite sets does not imply a common element. The example uses a group with a gap. A finite nonempty family of pairwise intersecting nonempty closed bounded intervals does have a common element.",
+  "conditions": "The three sets use distinct days. The interval argument uses a common time axis.",
+  "limits": "The interval conclusion uses the extra hypothesis that each group offers one interval.",
+  "next": "Decide which input model the scheduling task permits before choosing a rule.",
+  "evidence": ["days.txt", "argument.md"]
+}

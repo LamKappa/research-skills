@@ -13,6 +13,8 @@ import sys
 import tempfile
 from urllib.parse import quote
 
+# Isolated Python does not put the script directory on the import path.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cards import MARKDOWN, MAX_FILE, checked, load, root_path
 
 PACKAGE = Path(__file__).resolve().parents[1]
@@ -48,7 +50,7 @@ def read_draft(source):
     if len(raw) > MAX_FILE or b"\x00" in raw:
         raise ValueError("draft is binary or too large")
     text = raw.decode("utf-8-sig")
-    title = re.search(r"(?m)^#\s+([^\n\r]+)", text)
+    title = re.search(r"(?m)^#[ \t]+([^\n\r]+)", text)
     if not title or not title[1].strip() or not text[title.end():].strip():
         raise ValueError("provide a level-one title and a nonempty body")
     return raw, text, title[1].strip()

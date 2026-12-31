@@ -22,4 +22,13 @@ For a discoverability test, withhold a known author's name, repository, result t
 
 Give the answer first, then summarize the actual search coverage, incomplete pages and inaccessible material. A missed result gives no general absence guarantee.
 
-For an offline trial, run the [local snippet ranker](scripts/triage_markdown.py) on the [sample catalog](examples/catalog.md).
+## Try it from the extracted folder
+
+Use Python 3.11 or later with the standard library. The [local snippet ranker](scripts/triage_markdown.py) works offline on the [sample catalog](examples/catalog.md). No account, checkout or token is required.
+
+```sh
+python3 -IB scripts/triage_markdown.py examples/catalog.md \
+  --require 'pairwise intersection' --prefer 'closed intervals' --caution 'arbitrary'
+```
+
+Expect the interval result at line 7 followed by the general-set result at line 8. Open each linked file to see why the hypotheses matter. Live discovery needs access to the public GitHub API. The README downloader uses POSIX file locks on macOS and Linux. See [public search and retrieval](references/search.md).

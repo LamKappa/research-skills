@@ -1,4 +1,4 @@
-"""Local, read-only paired summaries of explicit review ballots. No automatic manuscript grading."""
+"""Read-only scoring of one supplied review or a panel of paired reviews. No automatic manuscript grading."""
 
 from __future__ import annotations
 
@@ -102,15 +102,19 @@ def configuration(rule):
     return a, w
 
 
-def unpack(rule, votes):
+def unpack(rule, votes, *, single=False):
     a, w = configuration(rule)
-    require(len(votes) == a["reviewer_count"], "incomplete panel")
+    expected_readers = 1 if single else a["reviewer_count"]
+    expected_papers = 1 if single else a["paper_count"]
+    require(len(votes) == expected_readers, "incomplete panel or unexpected number of reviews")
     grid = {}
     orders = {}
     issues = []
     missing = {}
     papers = None
     for vote in votes:
+        require(vote.get("mode", "paired") == ("single" if single else "paired"),
+                "use the original review mode")
         j = vote["reviewer"]
         order = vote["order"]
         require(
@@ -119,7 +123,7 @@ def unpack(rule, votes):
         )
         require(
             unique_list(order)
-            and len(order) == a["paper_count"]
+            and len(order) == expected_papers
             and isinstance(vote["papers"], list)
             and [p["id"] for p in vote["papers"]] == order,
             "inconsistent reading order",
@@ -214,11 +218,40 @@ def summarize(matrix, a, margin):
     }
 
 
-def aggregate(rule, votes):
-    a, w, readers, orders, papers, grid, issues, missing = unpack(rule, votes)
+def weighted_total(weights, grid, reader, paper, keys):
+    return F(25 * sum(weights[k] * grid[reader, paper, k] for k in keys),
+             sum(weights[k] for k in keys))
+
+
+def aggregate(rule, votes, *, single=False):
+    a, w, readers, orders, papers, grid, issues, missing = unpack(rule, votes, single=single)
     common = [k for k in w if k not in missing]
     omitted_keys = sorted(set(a["required_items"]) - set(common))
     weight = sum(w[k] for k in common)
+    comparable = weight >= a["min_weight"] and not omitted_keys
+    if single:
+        # There are no opponents, margins, panel votes or rankings for one reading.
+        reader, paper = readers[0], papers[0]
+        scores = {k: grid[reader, paper, k] for k in w}
+        totals = None
+        if comparable:
+            totals = {"score": number(weighted_total(w, grid, reader, paper, common))}
+        return {
+            "schema": "paper-single/v1",
+            "mode": "single",
+            "rubric": rule["id"],
+            "reviewer": reader,
+            "paper": paper,
+            "scores": scores,
+            "common_weight": weight,
+            "total_weight": a["total_weight"],
+            "omitted": sorted(missing),
+            "missing_required": omitted_keys,
+            "totals": totals,
+            "issues": issues,
+            "adjudication_required": bool(issues),
+            "limits": "One supplied reading. Resolve objections separately. No ranking or proof verdict.",
+        }
 
     def row(item):
         data = {p: [grid[j, p, item] for j in readers] for p in papers}
@@ -230,11 +263,10 @@ def aggregate(rule, votes):
         return table
 
     items = {k: row(k) for k in common}
-    comparable = weight >= a["min_weight"] and not omitted_keys
     sums = None
     if comparable:
         matrix = {
-            p: [F(25 * sum(w[k] * grid[j, p, k] for k in common), weight) for j in readers]
+            p: [weighted_total(w, grid, j, p, common) for j in readers]
             for p in papers
         }
         sums = summarize(matrix, a, "stable_total_margin")
@@ -265,13 +297,14 @@ def aggregate(rule, votes):
     }
 
 
-def blank(rule, reviewer, order, rule_hash, paper_hashes):
+def blank(rule, reviewer, order, rule_hash, paper_hashes, *, single=False):
     a, w = configuration(rule)
     require(
-        valid_id(reviewer) and unique_list(order) and len(order) == a["paper_count"],
+        valid_id(reviewer) and unique_list(order) and len(order) == (1 if single else a["paper_count"]),
         "provide one reviewer and every distinct paper ID in reading order",
     )
     return {
+        **({"mode": "single"} if single else {}),
         "rubric": rule["id"],
         "rubric_sha256": rule_hash,
         "papers_sha256": paper_hashes,
@@ -296,7 +329,11 @@ def blank(rule, reviewer, order, rule_hash, paper_hashes):
 def evaluate(argv=None):
     p = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     p.add_argument("--root", type=Path, default=Path.cwd())
-    p.add_argument("--rubric", required=True, help="JSON with items and aggregation")
+    source = p.add_mutually_exclusive_group(required=True)
+    source.add_argument("--rubric", help="rubric JSON inside the chosen root")
+    source.add_argument("--standard", action="store_true", help="use the bundled 27-item rubric")
+    p.add_argument("--single", action="store_true",
+                   help="one reading of one paper, with no rankings or panel comparisons")
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--vote", action="append", help="one completed JSON ballot per reader")
     mode.add_argument("--template", metavar="REVIEWER", help="print an unfilled ballot")
@@ -312,8 +349,16 @@ def evaluate(argv=None):
     )
     a = p.parse_args(argv)
     data = Inputs(a.root)
-    rule = decode(data.read(a.rubric, "rubric"), parse_float=Decimal)
-    rule_hash = data.files[a.rubric]["sha256"]
+    if a.single:
+        require(len(a.paper) == 1 and not a.legacy_unbound, "single mode needs one bound manuscript")
+    if a.standard:
+        require(not a.pin, "use a local --rubric copy when pinning the entire input set")
+        rule_inputs = Inputs(Path(__file__).resolve().parents[1])
+        rule_path = "assets/panel.json"
+    else:
+        rule_inputs, rule_path = data, a.rubric
+    rule = decode(rule_inputs.read(rule_path, "rubric"), parse_float=Decimal)
+    rule_hash = rule_inputs.files[rule_path]["sha256"]
     papers = {}
     for binding in a.paper:
         ident, sep, filename = binding.partition("=")
@@ -323,6 +368,8 @@ def evaluate(argv=None):
         papers[ident] = data.files[filename]["sha256"]
     require(len(set(papers.values())) == len(papers), "duplicate manuscript bytes")
     if a.template is not None:
+        if a.single and a.order is None:
+            a.order = list(papers)
         require(
             not a.pin
             and not a.legacy_unbound
@@ -330,8 +377,10 @@ def evaluate(argv=None):
             and set(a.order) == papers.keys(),
             "provide the reading order and exactly the matching manuscripts",
         )
+        if a.standard:
+            rule_inputs.finish()
         data.finish()
-        return blank(rule, a.template, a.order, rule_hash, papers)
+        return blank(rule, a.template, a.order, rule_hash, papers, single=a.single)
     require(not a.order, "--order is only for issuing templates")
     votes = [decode(data.read(v, "vote")) for v in a.vote]
     if a.legacy_unbound:
@@ -346,8 +395,9 @@ def evaluate(argv=None):
             ),
             "unbound ballot, changed rubric or different manuscript bytes",
         )
-    result = aggregate(rule, votes)
-    require(papers.keys() == set(result["versions"]), "paper IDs differ from ballots")
+    result = aggregate(rule, votes, single=a.single)
+    names = {result["paper"]} if a.single else set(result["versions"])
+    require(papers.keys() == names, "paper IDs differ from ballots")
     files = {k: v["sha256"] for k, v in data.files.items() if v["role"] in ("rubric", "vote")}
     result.update(
         checked_input_pin=False,
@@ -369,6 +419,9 @@ def evaluate(argv=None):
         )
         result["checked_input_pin"] = True
         result["pin_sha256"] = data.files[a.pin]["sha256"]
+    if a.standard:
+        rule_inputs.finish()
+        result["bundled_rubric"] = rule_path
     result["files"] = files
     data.finish()
     return result

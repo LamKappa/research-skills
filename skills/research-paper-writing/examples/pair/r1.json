@@ -1,0 +1,80 @@
+{
+  "rubric": "meeting-excerpts",
+  "rubric_sha256": "35114f4cf41e2177c5d13f6dd8dee699f5626942a58c2e8f178b0cf0a8b2d258",
+  "papers_sha256": {
+    "A": "4be8a45203d064c76076a24d9e2688e3b60b2764ec96d5fb2bebc45bba411830",
+    "B": "5b6d9b733a6e038da59f07e260929734436da5a1ccd03a998da287314cbe8177"
+  },
+  "reviewer": "r1",
+  "order": [
+    "A",
+    "B"
+  ],
+  "papers": [
+    {
+      "id": "A",
+      "status": "complete",
+      "coverage": "Entire short excerpt. Illustrative judgment only.",
+      "claim": "Pairwise intersections suffice for arbitrary availability.",
+      "issues": [
+        {
+          "key": "three",
+          "item": "witness",
+          "level": "X",
+          "scope": "main",
+          "loc": "A.md lines 4–5",
+          "argument": "Take {1,2}, {2,3}, {1,3}. Every pair meets but no time is shared by all three."
+        }
+      ],
+      "items": {
+        "domain": {
+          "score": 1,
+          "loc": "A.md line 3",
+          "why": "Overlapping availability can have gaps. The admissible family is unclear.",
+          "edit": "Specify the sets of times."
+        },
+        "witness": {
+          "score": 0,
+          "loc": "A.md line 4",
+          "why": "The selected pair may have no time in common with the third group.",
+          "edit": "Require intervals and prove the selected time is shared."
+        },
+        "writing": {
+          "score": 2,
+          "loc": "A.md line 4",
+          "why": "A reader can choose a pair but cannot tell what breaks ties.",
+          "edit": "Specify how the pair and time are chosen."
+        }
+      }
+    },
+    {
+      "id": "B",
+      "status": "complete",
+      "coverage": "Entire short excerpt. Illustrative judgment only.",
+      "claim": "Pairwise intersections suffice for a finite family of closed bounded intervals.",
+      "issues": [],
+      "items": {
+        "domain": {
+          "score": 4,
+          "loc": "B.md line 3",
+          "why": "The family and each interval are nonempty, finite in number and on one axis.",
+          "edit": "Keep these restrictions."
+        },
+        "witness": {
+          "score": 4,
+          "loc": "B.md line 5",
+          "why": "The two endpoint inequalities put t in every interval.",
+          "edit": "Retain the endpoint argument."
+        },
+        "writing": {
+          "score": 3,
+          "loc": "B.md line 4",
+          "why": "The construction is concrete but t is introduced after its role.",
+          "edit": "Name t immediately."
+        }
+      }
+    }
+  ],
+  "fusion": [],
+  "corrections": []
+}

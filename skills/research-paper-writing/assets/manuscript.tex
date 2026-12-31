@@ -1,0 +1,180 @@
+% Portable two-page teaching paper. Copy this file to a new project before editing.
+% Replace all example text, including the short title, running marks and metadata.
+% Keep true attribution in a private record if the submitted copy must be anonymous.
+\documentclass[11pt,a4paper]{article}
+\usepackage[width=157mm,height=238mm,top=29mm,headheight=14pt,headsep=15pt,footskip=27pt]{geometry}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage{amsmath,amsthm,booktabs,fancyhdr}
+\IfFileExists{microtype.sty}{\usepackage{microtype}}{}
+\IfFileExists{caption.sty}{%
+  \usepackage[font=small,labelfont=bf,labelsep=period,justification=raggedright,
+    singlelinecheck=false]{caption}}{}
+\usepackage[hidelinks]{hyperref}
+
+% Keep a plain-text PDF title even if the printed title includes mathematical symbols.
+\newcommand{\PaperTitle}{When can every group meet?}
+\newcommand{\ShortTitle}{A common meeting time}
+\newcommand{\Byline}{Worked example for manuscript authors}
+\newcommand{\Edition}{Teaching copy 1}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={},pdfsubject={\Edition}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\ShortTitle}
+\fancyhead[R]{\small\scshape\nouppercase{\rightmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\renewcommand{\headrulewidth}{0.35pt}
+\setlength{\parindent}{1.25em}
+\linespread{1.025}
+\clubpenalty=8000
+\widowpenalty=8000
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries \PaperTitle\par}
+  \vspace{6pt}
+  {\large \Byline\par}
+  \vspace{3pt}
+  {\small \Edition\par}
+\end{center}
+% Open with the problem, the exact output and the operation that makes it possible.
+\begin{abstract}
+Each group supplies a single closed interval of available times.
+A scheduler needs a time that works for every group or an explanation
+of why none exists. We show that one scan returns either such a time
+or two groups whose intervals are disjoint. The scan retains only
+the latest start, the earliest finish and the groups that attain them.
+\end{abstract}
+
+\section{The decision and its witnesses}\label{sec:model}
+
+The input consists of $n\ge 1$ groups in a fixed order. Group $i$ is
+available throughout $I_i=[a_i,b_i]$, where $a_i$ and $b_i$ are finite
+real numbers and $a_i\le b_i$. All times use one clock. A valid positive
+answer is a time in every interval. A valid negative answer is a pair
+of input indices whose intervals do not intersect.
+
+Testing all pairs may look natural, but a positive answer must supply
+one time that works for everybody. The following rule constructs that
+time directly. It also tells us which two groups to name if the test fails.
+
+\begin{theorem}\label{thm:scan}
+One left-to-right scan returns a valid answer using at most $2n-1$
+endpoint comparisons and constant additional storage in a model with
+one cell per endpoint or index.
+\end{theorem}
+
+\begin{proof}
+Initialize both indices $p$ and $q$ to 1, keeping their start and finish,
+respectively. For each $i=2,\ldots,n$, replace $p$ and its stored start
+if $a_i>a_p$. Replace $q$ and its stored finish if $b_i<b_q$.
+Strict updates keep the first index in a tie. After the first $k$ inputs,
+\begin{equation}\label{eq:extremes}
+  a_p=\max_{1\le i\le k} a_i
+  \qquad\text{and}\qquad
+  b_q=\min_{1\le i\le k} b_i .
+\end{equation}
+For $k=1$ both equalities hold by construction. For the next group the
+larger of the old maximum and the incoming start is precisely the new
+maximum. The smaller of the old minimum and the incoming finish is the
+new minimum. The two tests retain indices attaining these values even
+when one or both extrema stay fixed.
+
+At $k=n$, if $a_p\le b_q$, every group satisfies
+$a_i\le a_p\le b_q\le b_i$, so return $a_p$. Otherwise $b_q<a_p$.
+Group $q$ finishes before $p$ starts, so return $(q,p)$. They are distinct
+because each individual interval is nonempty. The $n-1$ groups after the first require two comparisons each,
+followed by one final comparison. Two endpoint values, their indices and the current input suffice.
+\end{proof}
+
+\paragraph{What a verifier needs.}
+For a proposed time, a verifier can check membership in all $n$ intervals
+without rerunning the scan. For a proposed conflicting pair, it suffices
+to check their identities and compare two endpoints in the reported order.
+This last observation assumes access to the original inputs by index.
+
+% This break separates the proof from the worked check in this short example.
+% Remove it before reflowing a longer manuscript.
+\newpage
+\section{Checking the answer}\label{sec:check}
+
+Consider three groups. Table~\ref{tab:scan} records both extrema after
+each input. It lets a reader verify the invariant in~\eqref{eq:extremes}
+and recover the identities needed for a negative answer.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{@{}c c c c c c@{}}
+\toprule
+Group $i$ & Interval (hours) & $p$ & Latest start & $q$ & Earliest finish\\
+\midrule
+1 & $[1,5]$ & 1 & 1 & 1 & 5\\
+2 & $[3,7]$ & 2 & 3 & 1 & 5\\
+3 & $[5,6]$ & 3 & 5 & 1 & 5\\
+\bottomrule
+\end{tabular}
+\caption{A meeting at hour 5. The last row has equal extrema, so the
+closed endpoint matters.}\label{tab:scan}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1mm}
+\begin{picture}(98,29)
+  \put(24,3){\line(1,0){70}}
+  \multiput(24,2)(10,0){8}{\line(0,1){2}}
+  \put(34,0){\makebox(0,0){\small 1}}
+  \put(54,0){\makebox(0,0){\small 3}}
+  \put(74,0){\makebox(0,0){\small 5}}
+  \put(84,0){\makebox(0,0){\small 6}}
+  \put(94,0){\makebox(0,0){\small 7}}
+  \multiput(74,4)(0,2){13}{\line(0,1){1}}
+  \put(20,24){\makebox(0,0)[r]{\small Group 1}}
+  \put(20,17){\makebox(0,0)[r]{\small Group 2}}
+  \put(20,10){\makebox(0,0)[r]{\small Group 3}}
+  \linethickness{0.8pt}
+  \put(34,24){\line(1,0){40}}\put(34,24){\circle*{1.5}}\put(74,24){\circle*{1.5}}
+  \put(54,17){\line(1,0){40}}\put(54,17){\circle*{1.5}}\put(94,17){\circle*{1.5}}
+  \put(74,10){\line(1,0){10}}\put(74,10){\circle*{1.5}}\put(84,10){\circle*{1.5}}
+\end{picture}
+\par\smallskip
+\caption{Availability in hours. A filled dot includes the endpoint.
+The dashed line meets all three intervals.}\label{fig:touch}
+\end{figure}
+
+\paragraph{A tight boundary.}
+In Figure~\ref{fig:touch} the first and third groups share only the time 5. The second group
+contains it. Replacing the last test by a strict inequality would make the
+algorithm return a disjoint pair on this input, although none exists.
+
+\paragraph{A negative certificate.}
+If the last group instead offers $[6,8]$, the stored indices remain
+$p=3$ and $q=1$. A reader can verify the returned pair $(1,3)$ directly
+by checking $5<6$. No information about the second group is needed
+to verify this negative answer.
+
+\paragraph{A degenerate case.}
+For $n=1$ with $I_1=[2,2]$, the loop executes zero times. One comparison
+suffices. The algorithm returns 2, in agreement with Theorem~\ref{thm:scan}.
+
+\section{Where the argument stops}\label{sec:limits}
+
+Allow a group to offer two isolated hours. The availability sets
+$\{1,2\}$, $\{2,3\}$ and $\{1,3\}$ meet in pairs but have no shared time.
+For these inputs neither of the two output types in Section~\ref{sec:model}
+is possible. A different algorithm alone cannot repair this specification.
+One must change the input class or allow another form of negative evidence.
+
+% State which checks actually ran and cite each external result at its use.
+% For a bibliography supply the actual entries and check each citation at its use.
+% For an unnumbered references section use a short running mark, e.g. \markright{References}.
+\section*{Evidence and attribution}
+\markright{Evidence and attribution}
+This AI-written teaching example uses a direct proof. The worked inputs
+illustrate specific branches. No claim of novelty, independent review or
+machine-checked proof is made.
+\end{document}
