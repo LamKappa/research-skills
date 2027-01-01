@@ -28,3 +28,7 @@ For the respective project lineages see the [Danus adaptation notice](https://gi
 - [arXiv TeX instructions](https://info.arxiv.org/help/submit_tex.html) illustrate why production requirements depend on the intended destination. Verify current rules for the actual submission.
 
 The scoring rubric is an example. Its weights and thresholds carry no endorsement from a conference, journal or external project. The [license](../LICENSE) applies only to material the contributors have the right to distribute.
+
+## 1.3 writing workflow adaptation
+
+The proof-only rubric, midpoint manuscript, generic A4 template, English close-reading suggestions, proof-scope and symbol tracing checks, and experimental guidance were developed as original general-purpose teaching and review material. The reference methods credited above informed the workflow; none of the teaching examples claim a new theorem. No unpublished manuscripts, private reviews or machine-specific publishing procedures are included.

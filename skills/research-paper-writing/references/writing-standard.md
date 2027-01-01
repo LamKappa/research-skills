@@ -59,3 +59,7 @@ For computational work identify the checked inputs, coverage, arithmetic and unv
 5. Report the status of the mathematical reasoning, sources, computations, formal coverage, presentation and disclosures separately. Record what is still open. Keep [attribution and handoff](interfaces.md) distinct from submission approval.
 
 The [worksheet](../assets/worksheet.md) is available if these decisions need to survive a handoff.
+
+## Route the argument to the claim
+
+For an existence theorem or characterization, prioritize the independent statement, proof direction, coverage and return to the original mathematical object; do not invent algorithmic claims or rate the absence of experimental evidence as a defect. For computational or experimental claims, inspect the actual model, error and denominators. See [mathematics](mathematics.md), [experiments](experiments.md), and [English prose](english.md). A local correction can remain local; a full review should test the least obvious inference, not merely its exposition.

@@ -1,6 +1,6 @@
 # Score one manuscript or compare multiple drafts
 
-Read the [27 criteria and scoring anchors](rubric.md). A reviewer supplies the judgments. The [read-only helper](../scripts/panel.py) checks the supplied files and computes exact scores. It cannot read a proof for you, verify reviewer independence or resolve objections.
+Choose [15 proof-centered criteria](../assets/panel-math.json) or [27 algorithm criteria and scoring anchors](rubric.md) according to the claims. A proof-only paper should not be penalized for lacking executable code, experiments, an earlier draft or a long appendix. A reviewer supplies the judgments. The [read-only helper](../scripts/panel.py) checks the supplied files and computes exact scores. It cannot read a proof for you, verify reviewer independence or resolve objections.
 
 Run these examples from the extracted skill folder using Python 3.11 or later. All inputs are included. No TeX, account or network connection is needed. The filled forms illustrate the arithmetic and how to justify a score. They are synthetic exercises, with no independent review claimed.
 
@@ -43,6 +43,18 @@ python3 -IB scripts/panel.py --root examples/pair --rubric rubric.json \
 ```
 
 The means are **22.92** for A and **91.67** for B. For example, the first reader gives A the raw scores 1, 0 and 2 with weights 2, 3 and 1. Its score is `25 × (2 + 0 + 2) / 6 = 50/3`. The pairwise mean difference A minus B is −68.75. Both readers flag the same counterexample to A. B assumes a narrower family of sets. Its higher score cannot prove the unrestricted claim. See [how to compare the actual claims](comparison.md).
+
+## The mathematical proof profile
+
+The optional rubric has five groups (problem and contribution, statements and notation, argument, verification, exposition), 15 items, total weight 100 and an intersection of rated items of weight at least 90. Required items are S01, S02 and P02–P05. By default use two papers and four readers, two in each order. The test in each item states the action corresponding to score 4; its anchor_2 states a specific partial state. Adapt the settings before reading, not after inspecting the scores.
+
+~~~sh
+# From the extracted skill directory, issue a blank single-review ballot:
+python3 -IB scripts/panel.py --single --math-standard --root examples \
+  --paper A=midpoint.tex --template reader1
+~~~
+
+For a pair use `--math-standard` with two paper bindings and `--order A B` or `--order B A` when issuing a ballot. Then recompute after all four complete bound ballots are available. To customize or pin the rubric copy `assets/panel-math.json` into the authorized input directory and choose it using `--rubric`. Never choose both standard flags. Do not directly compare numerical totals produced by different criteria or weights. Score the intended paper type and actual claims, and distinguish a self-review from an independent panel.
 
 ## Fix the rubric before reading
 

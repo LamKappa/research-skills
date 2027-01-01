@@ -34,3 +34,9 @@ One draft separates feasibility for every random seed from an expected-cost boun
 - Use `$research-paper-writing` to turn this declaration and problem statement into a proof outline. Identify the missing implications and leave the build untouched.
 - Use `$research-paper-writing` to compare the three introductions, then write a merged opening that preserves the strongest supported guarantee.
 - Use `$research-paper-writing` to draft a response to R2.1 through R2.3. Cite the old and new locations and check the effect on the appendix.
+
+## A proof-centered note without an algorithm
+
+The [midpoint manuscript](../examples/midpoint.tex) and [claim map](../examples/midpoint.json) show a bounded real function on a nonempty set. Instead of assuming a point attaining maximal error exists, ask which centered closed intervals contain the range. The exact error is half the range width plus distance from the midpoint of the infimum and supremum. The unique minimizer follows immediately. The identity function on (0,1) explains why an unattained supremum matters. A constant function gives the degenerate case. The note promises no finite input, evaluation oracle or runtime. Use the [proof rubric](../assets/panel-math.json), with no penalty for missing implementation or experiments. The result is a teaching example, not a novelty claim.
+
+The [A4 interval-scheduling example](../examples/intervals-a4.tex) demonstrates the newer template; its [claim map](../examples/intervals-a4.json) is supplied. The original interval-scheduling example remains unchanged so that the earlier synthetic review still binds to the intended bytes. Reconsider any actual review on changed manuscript bytes.

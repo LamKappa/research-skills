@@ -331,7 +331,8 @@ def evaluate(argv=None):
     p.add_argument("--root", type=Path, default=Path.cwd())
     source = p.add_mutually_exclusive_group(required=True)
     source.add_argument("--rubric", help="rubric JSON inside the chosen root")
-    source.add_argument("--standard", action="store_true", help="use the bundled 27-item rubric")
+    source.add_argument("--standard", action="store_true", help="use the bundled 27-item algorithm rubric")
+    source.add_argument("--math-standard", action="store_true", help="use the bundled 15-item proof rubric")
     p.add_argument("--single", action="store_true",
                    help="one reading of one paper, with no rankings or panel comparisons")
     mode = p.add_mutually_exclusive_group(required=True)
@@ -351,10 +352,10 @@ def evaluate(argv=None):
     data = Inputs(a.root)
     if a.single:
         require(len(a.paper) == 1 and not a.legacy_unbound, "single mode needs one bound manuscript")
-    if a.standard:
+    if a.standard or a.math_standard:
         require(not a.pin, "use a local --rubric copy when pinning the entire input set")
         rule_inputs = Inputs(Path(__file__).resolve().parents[1])
-        rule_path = "assets/panel.json"
+        rule_path = "assets/panel-math.json" if a.math_standard else "assets/panel.json"
     else:
         rule_inputs, rule_path = data, a.rubric
     rule = decode(rule_inputs.read(rule_path, "rubric"), parse_float=Decimal)
@@ -377,7 +378,7 @@ def evaluate(argv=None):
             and set(a.order) == papers.keys(),
             "provide the reading order and exactly the matching manuscripts",
         )
-        if a.standard:
+        if a.standard or a.math_standard:
             rule_inputs.finish()
         data.finish()
         return blank(rule, a.template, a.order, rule_hash, papers, single=a.single)
@@ -419,7 +420,7 @@ def evaluate(argv=None):
         )
         result["checked_input_pin"] = True
         result["pin_sha256"] = data.files[a.pin]["sha256"]
-    if a.standard:
+    if a.standard or a.math_standard:
         rule_inputs.finish()
         result["bundled_rubric"] = rule_path
     result["files"] = files

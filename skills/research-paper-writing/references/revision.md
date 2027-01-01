@@ -32,3 +32,7 @@ A missing attachment in a review copy may prevent a verdict about the full submi
 4. Record the earliest affected version, whether the old claim remains citable and which dependent results must be revisited. Reuse an earlier review only after checking the exact material and assumptions it covered.
 
 Return a draft response privately unless the user separately authorizes transmission. Distinguish a proposed change, a checked revision and a sent reply.
+
+## Assign the smallest sufficient review
+
+For a local copyedit, inspect the actual sentence, definitions and immediate uses; do not trigger a whole-paper review. For a mathematical error preserve the old statement and identify exactly which direction, case, hypothesis or application fails. Record the affected conclusions, correction and evidence. Do not replace an unsupported theorem with an unrelated easier theorem without clear disclosure, or treat an omitted premise as an established fact. Distinguish a flaw in a proof from a counterexample to its statement. At source or layout review, use the [English check](english.md) as a pointer and apply the correction only after reading the entire sentence.

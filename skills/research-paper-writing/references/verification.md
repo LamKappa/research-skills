@@ -45,3 +45,11 @@ Select a tight constraint or unusual boundary case. Give its key, original input
 If the evidence only says a checker accepted one input, state that. A soundness result can justify the corresponding instance on its documented domain. Missing coverage or a missing bridge remains a separate obligation. A hash supports byte identity. It cannot fill in a mathematical implication.
 
 When reporting performance, hold the target and trust assumptions fixed. Separate generation, import, checking and the final derivation. Distinguish cold builds from cache reuse. A faster certificate check alone does not change the complexity of the underlying algorithm.
+
+## Separate proof-only and computation obligations
+
+For pure mathematics, verify bottom-level types, operations, equality conventions and implicit instances; identify the direction between independent informal specification and formal theorem that actually supports the paper. Claim equivalence only with both directions. A computational result needs an independently specified input, valid encoding, decoded feasibility, correct cost direction, and the actual resource-model bridge. A name, import list or tool success message does not establish this correspondence.
+
+For an authorized new certificate batch, use the project's actual approved and versioned certificate standard; the separate public certificate-batch skill is an optional resource if separately installed. A writing-only task neither runs the checker nor starts or resumes jobs. A finite grid covers a continuous domain only after valid interval/endpoint/one-sided-limit arguments. Identify which row keys, windows, and parameter endpoints were checked. Parallel conclusions from one premise are not logically dependent on one another.
+
+Show one reproducible difficult row, with input recovery, exact substitution, rounding direction and positive margin if needed. Explain how blocks combine, which invariants hold and how the checked local result yields the target. A demonstration row is not coverage of a full table. Account separately for generation, import, kernel checking and the bridge; distinguish cold and cached runs. Improving the checker's time is different from improving the original algorithm's time. See [experiment reporting](experiments.md).

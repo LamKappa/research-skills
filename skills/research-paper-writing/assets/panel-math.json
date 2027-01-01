@@ -1,0 +1,186 @@
+{
+  "id": "mathematical-proof-1",
+  "groups": [
+    {
+      "id": "Q",
+      "name": "Problem and contribution",
+      "weight": 16
+    },
+    {
+      "id": "S",
+      "name": "Statements and notation",
+      "weight": 20
+    },
+    {
+      "id": "P",
+      "name": "Argument",
+      "weight": 42
+    },
+    {
+      "id": "R",
+      "name": "Verification",
+      "weight": 10
+    },
+    {
+      "id": "W",
+      "name": "Exposition",
+      "weight": 12
+    }
+  ],
+  "items": [
+    {
+      "id": "Q01",
+      "group": "Q",
+      "weight": 6,
+      "name": "Self-contained opening",
+      "test": "From the opening alone, explain the question, claim and necessary restrictions to a neighboring researcher.",
+      "anchor_2": "The conclusion is identifiable, but the comparison object has to be guessed from the body."
+    },
+    {
+      "id": "Q02",
+      "group": "Q",
+      "weight": 5,
+      "name": "Key idea",
+      "test": "Identify an obstacle and the specific move that changes the argument; explain why it helps.",
+      "anchor_2": "Method names are given; their relation to the obstacle must be reconstructed."
+    },
+    {
+      "id": "Q03",
+      "group": "Q",
+      "weight": 5,
+      "name": "Contribution boundary",
+      "test": "Distinguish established facts, inherited methods and what this manuscript actually supplies.",
+      "anchor_2": "The result is known, but new statements and new proof techniques are conflated."
+    },
+    {
+      "id": "S01",
+      "group": "S",
+      "weight": 7,
+      "name": "Objects and hypotheses",
+      "test": "Decide whether a typical object and a boundary object satisfy the assumptions.",
+      "anchor_2": "The typical object is clear, but the boundary case needs a further convention."
+    },
+    {
+      "id": "S02",
+      "group": "S",
+      "weight": 8,
+      "name": "Conclusion and direction",
+      "test": "Recover the quantifiers, permitted dependencies and implication direction; rule out a stronger reading.",
+      "anchor_2": "The main relationship is identifiable; the order of crucial choices must be inferred from the proof."
+    },
+    {
+      "id": "S03",
+      "group": "S",
+      "weight": 5,
+      "name": "Meaning of notation",
+      "test": "Put two uses of the same notation into a single sentence and identify its type, referent and scope.",
+      "anchor_2": "The meaning can be recovered only by choosing between two plausible readings."
+    },
+    {
+      "id": "P01",
+      "group": "P",
+      "weight": 6,
+      "name": "Dependency order",
+      "test": "Trace from the conclusion to independent premises or known results; explain what each step needs from the preceding one.",
+      "anchor_2": "The key statements can be listed, but one dependency must be reconstructed."
+    },
+    {
+      "id": "P02",
+      "group": "P",
+      "weight": 12,
+      "name": "Substantive inference",
+      "test": "Reconstruct the hardest step and identify the hypothesis and operation that make it work.",
+      "anchor_2": "The idea is discernible, but a crucial intermediate estimate or construction is missing."
+    },
+    {
+      "id": "P03",
+      "group": "P",
+      "weight": 9,
+      "name": "Conditions of application",
+      "test": "Substitute the actual objects at the most vulnerable application, checking premises, choices and strength of the conclusion.",
+      "anchor_2": "A relevant lemma exists, but a non-routine applicability argument needs to be supplied."
+    },
+    {
+      "id": "P04",
+      "group": "P",
+      "weight": 8,
+      "name": "Coverage",
+      "test": "Check a boundary, equality, limit or case split to see whether the entire claimed range is covered.",
+      "anchor_2": "The core case can be checked; the boundary requires additional derivation."
+    },
+    {
+      "id": "P05",
+      "group": "P",
+      "weight": 7,
+      "name": "Return to the claim",
+      "test": "Substitute the derived facts back into the statement, checking each direction, original objects and restrictions.",
+      "anchor_2": "Only the principal direction is shown, or the final conversion must be reconstructed."
+    },
+    {
+      "id": "R01",
+      "group": "R",
+      "weight": 6,
+      "name": "Traceable support",
+      "test": "Follow one premise to a self-contained proof or an exact external citation; distinguish use from comparison.",
+      "anchor_2": "There is a lead, but the reader must reconstruct the required form from several versions."
+    },
+    {
+      "id": "R02",
+      "group": "R",
+      "weight": 4,
+      "name": "Navigation and return",
+      "test": "Follow a key sentence to the paragraph that actually answers it and back. A short proof can be checked in place.",
+      "anchor_2": "The relevant section is clear, but several arguments must be searched."
+    },
+    {
+      "id": "W01",
+      "group": "W",
+      "weight": 6,
+      "name": "Local explanation",
+      "test": "Explain the purpose of each non-routine move in its original order and what becomes available next.",
+      "anchor_2": "The inference can be recovered but motivation only becomes clear after reading ahead."
+    },
+    {
+      "id": "W02",
+      "group": "W",
+      "weight": 6,
+      "name": "Prose and formulas",
+      "test": "Read the densest paragraph and displays together, identifying subjects, logical links, modifier scope and corresponding objects.",
+      "anchor_2": "Repeated reading or rewriting is needed to disambiguate the sentence."
+    }
+  ],
+  "scale": {
+    "0": "Essential content is absent or explicitly contradicted.",
+    "1": "The intent is identifiable, but the main justification must be invented.",
+    "2": "Partly possible, but an important step must be reconstructed; see individual anchors.",
+    "3": "Sufficient evidence with a specific local difficulty.",
+    "4": "The requested restatement or check can be completed directly, without a substantive obstacle."
+  },
+  "aggregation": {
+    "reviewer_count": 4,
+    "paper_count": 2,
+    "raw_scores": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "total_weight": 100,
+    "common_support": "intersection",
+    "min_weight": 90,
+    "required_items": [
+      "S01",
+      "S02",
+      "P02",
+      "P03",
+      "P04",
+      "P05"
+    ],
+    "spread_review": 3,
+    "opposing_votes_review": 2,
+    "stable_item_margin": 0.5,
+    "stable_total_margin": 2,
+    "strict_votes_against_each": 3
+  }
+}

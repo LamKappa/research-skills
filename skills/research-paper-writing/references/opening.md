@@ -36,3 +36,9 @@ In related work, separate historical comparison from a result used as a premise.
 Put the strongest joint guarantee in one citable statement if it holds for the same output under the same hypotheses. Derive weaker corollaries explicitly. For positive $r$, the facts $L_0 \le L$ and $c \le rL$ alone leave $c \le rL_0$ unproved.
 
 For long manuscripts, consider a compact navigation table giving a claim, its entry point and the actual argument or appendix location. Check every link against the final rendering. Test both the opening and the proof with the [reader protocol](readers.md).
+
+## Keep the opening specific to its genre
+
+A structural theorem can foreground the decomposition; a negative result can explain the class of instances that defeats the proposed property; a short proof can explain the hypothesis removed. An exposition should state which results are compared and why, not claim exhaustive literature coverage without evidence. Do not present a checklist of verification steps as the mathematical advance. When a sentence changes author or comparison object, repeat the concrete subject. Before rejecting a restriction, try an input newly admitted by the shortened sentence. Distinguish prior work that gives a historical benchmark from a theorem the proof actually calls.
+
+For a long manuscript, a small navigation table can link each important inference to the point that establishes it, not just the chapter opening. Maintain the map to the actual compiled pages. A cost bound relative to a new lower bound L is not automatically the same bound relative to a smaller lower bound.

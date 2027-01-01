@@ -225,6 +225,254 @@ def symbol_text(text):
     return "".join(fragments)
 
 
+# Optional close reading. Literal TeX only, no file discovery or macro expansion.
+GROUP = r"\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}"
+TEXTUAL = (
+    r"\\(?:text(?:rm|sf|it|normal|bf|tt|up)?|(?:short)?intertext|operatorname|mbox|hbox|tag|url|href|path)\*?\s*"
+    + GROUP
+)
+FONT = r"\\(?:mathrm|mathbb|mathcal|mathbf|mathsf|mathtt|mathfrak|mathscr|mathit|bm|boldsymbol)"
+# A control word consumes the following letters. Thus \mathcalR is not \mathcal R.
+FONT_END = r"(?![A-Za-z@])"
+GLYPH = r"[A-Za-z0-9]"
+STYLE = FONT + FONT_END + r"\s*(?:" + GROUP + "|" + GLYPH + ")"
+SINGLE_FONT = re.compile(
+    "(" + FONT + ")" + FONT_END + r"\s*(?:\{\s*(" + GLYPH + r")\s*\}|(" + GLYPH + "))"
+)
+FENCE = (
+    r"(?<!\\)\$|\\[()\[\]]|\\(?P<tag>begin|end)\s*"
+    r"\{(?P<env>(?:math|displaymath|equation|align|alignat|flalign|gather|multline|eqnarray)\*?)\}"
+)
+OUTER_FENCE = re.compile(FENCE)
+INNER_FENCE = re.compile(FENCE + "|(?P<text>" + TEXTUAL + ")")
+MATH_CLOSE = {r"\(": r"\)", r"\[": r"\]", "$": "$", "$$": "$$"}
+TEXT_ARGUMENT = re.compile(TEXTUAL)
+ARRAY_SPEC = re.compile(r"\\begin\s*\{array\}(?:\s*\[[tbc]\])?\s*" + GROUP)
+END_ATTACHMENT = re.compile(
+    r"\\(?:label|tag\*?)\s*" + GROUP + r"|\\(?:nonumber|notag|qedhere)(?![A-Za-z@])"
+)
+CONTINUATION = re.compile(
+    r"(?:where|with|which|when|whenever|provided|assuming|since|because|unless|if|and|or|so\s+that|such\s+that|subject\s+to|"
+    r"for(?:\s+(?:all|every|any|each))?|is|are|denotes?|gives?|yields?|satisf(?:y|ies)|implies)\b"
+)
+
+
+def math_blocks(text):
+    """Yield (body start, body stop, next position, display) within one masked source."""
+    pos = 0
+    opened = None
+    while True:
+        m = (INNER_FENCE if opened else OUTER_FENCE).search(text, pos)
+        if not m:
+            return
+        pos = m.end()
+        if opened and m["text"]:
+            continue
+        key = m["env"] or m[0]
+        # Finish an inline dollar before considering an adjacent opening dollar.
+        if key == "$" and (not opened or opened[1] != "$") and text.startswith("$", pos):
+            key = "$$"
+            pos += 1
+        if opened:
+            start, closing, display = opened
+            if key == closing and m["tag"] != "begin":
+                yield start, m.start(), pos, display
+                opened = None
+                continue
+            if key in (r"\(", "$", r"\)", "math") or m["tag"] == "end":
+                continue
+        if key not in MATH_CLOSE and m["tag"] != "begin":
+            continue
+        opened = (pos, MATH_CLOSE.get(key, key), key not in (r"\(", "$", "math"))
+
+
+def math_body(doc, keyed, left, right):
+    """Hide prose and array preambles. Keep explicit nested math inside a text argument."""
+    body = keyed[left:right]
+    regions = []
+    for m in TEXT_ARGUMENT.finditer(doc, left, right):
+        pos = m.start()
+        for a, b, _, _ in math_blocks(doc[m.start() : m.end()]):
+            regions.append((pos - left, m.start() + a - left))
+            pos = m.start() + b
+        regions.append((pos - left, m.end() - left))
+    regions.extend((m.start() - left, m.end() - left) for m in ARRAY_SPEC.finditer(doc, left, right))
+    if not regions:
+        return body
+    chunks = []
+    last = 0
+    for a, b in sorted(regions):
+        if a < last:
+            continue
+        chunks.extend((body[last:a], " " * (b - a)))
+        last = b
+    return "".join(chunks) + body[last:]
+
+
+def ending_period(body):
+    """Exclude TeX commands, ellipses and invisible delimiters."""
+
+    def spaces(m):
+        return " " * len(m[0])
+
+    s = END_ATTACHMENT.sub(spaces, body)
+    s = re.sub(
+        r"\\end\s*\{(?:aligned|alignedat|gathered|split)\}|\\(?:quad|qquad|,|!|;|:)", spaces, s
+    ).rstrip()
+    if (
+        not s.endswith(".")
+        or s.endswith(("..", r"\."))
+        or re.search(r"\\(?:left|right|middle)\s*\.$", s)
+    ):
+        return None
+    return len(s) - 1
+
+
+def continuation(text, source, end):
+    pos = end
+    while True:
+        pos = re.compile(r"\s*").match(text, pos).end()
+        item = END_ATTACHMENT.match(text, pos)
+        if not item:
+            break
+        pos = item.end()
+    word = CONTINUATION.match(text, pos)
+    if not word or re.search(r"\n[ \t\r]*\n", source[end : word.end()]):
+        return None
+    gap = END_ATTACHMENT.sub("", source[end:pos])
+    if re.sub(r"%[^\n]*", "", gap).strip():
+        return None
+    return word
+
+
+def font_key(token):
+    """A scope may use the literal unbraced spelling from the definition."""
+    m = SINGLE_FONT.match(token)
+    if not m:
+        return token
+    return m[1] + "{" + (m[2] or m[3]) + "}" + token[m.end() :]
+
+
+def single_argument(glyph):
+    return r"\s*(?:" + glyph + r"|\{\s*" + glyph + r"\s*\})"
+
+
+def trace_pattern(token):
+    # Allow optional braces on an initial font glyph and on single indices only.
+    prefix = ""
+    styled = SINGLE_FONT.match(token)
+    if styled:
+        prefix = re.escape(styled[1]) + FONT_END + single_argument(styled[2] or styled[3])
+        token = token[styled.end() :]
+    parts = re.split(r"([_^](?:\{[a-zA-Z0-9]\}|[a-zA-Z0-9]))", token)
+    for i, part in enumerate(parts):
+        if i % 2:
+            parts[i] = re.escape(part[0]) + single_argument(part[1:].strip("{}"))
+        else:
+            parts[i] = re.escape(part)
+    # Adjacent letters can multiply. Consume unrelated styled names and control words whole.
+    after = r"(?![a-zA-Z@])" if re.search(r"\\[A-Za-z@]+$", token) else ""
+    return re.compile(
+        r"(?P<symbol>"
+        + prefix
+        + "".join(parts)
+        + after
+        + r")(?!\s*[_^'])|"
+        + STYLE
+        + r"|\\[A-Za-z@]+"
+    )
+
+
+def math_views(sources):
+    """Separate surrounding prose and explicit math while retaining source offsets."""
+    prose = []
+    formula = []
+    for doc in sources:
+        keyed = symbol_text(doc)
+        last = 0
+        for a, b, _, _ in math_blocks(doc):
+            prose.extend((keyed[last:a], "\0" * (b - a)))
+            formula.extend(("\0" * (a - last), math_body(doc, keyed, a, b)))
+            last = b
+        prose.extend((keyed[last:], "\n"))
+        formula.extend(("\0" * (len(keyed) - last), "\0"))
+    return "".join(prose), "".join(formula)
+
+
+def close_reading(audit, sources, english, tokens, brief):
+    """Return source locations only. A trace never decides a symbol's mathematical sense."""
+    import bisect
+
+    require(len(tokens) <= 16 and len(set(tokens)) == len(tokens), "use up to 16 distinct symbols")
+    require(
+        all(
+            nonempty(t) and len(t) <= 96 and not any(ch.isspace() or ord(ch) < 32 for ch in t)
+            for t in tokens
+        ),
+        "use short literal math symbols without spaces",
+    )
+    patterns = {t: trace_pattern(t) for t in tokens}
+    spans_by_token = {t: audit.role_scopes.get(font_key(t), ()) for t in tokens}
+    rows = {t: {} for t in tokens}
+    displays = 0
+    file_offset = 0
+    for file, doc in audit.tex.items():
+        starts = [0] + [m.end() for m in re.finditer("\n", doc)]
+        sections = [0] + [m.start() for m in STRUCTURE.finditer(doc)]
+
+        def line(point, offsets=starts):
+            return bisect.bisect_right(offsets, point)
+
+        keyed = symbol_text(doc) if patterns else None
+        for left, right, after, display in math_blocks(doc):
+            if display and english:
+                displays += 1
+                dot = ending_period(doc[left:right])
+                if dot is not None:
+                    word = continuation(doc, sources[file], after)
+                    if word:
+                        audit.review(
+                            "display_period_before_continuation",
+                            f"{file}:{line(left + dot)}",
+                            f"{' '.join(word[0].split())} at {file}:{line(word.start())}",
+                        )
+            if not patterns:
+                continue
+            body = math_body(doc, keyed, left, right)
+            section = line(sections[bisect.bisect_right(sections, left) - 1])
+            for key, pattern in patterns.items():
+                for hit in pattern.finditer(body):
+                    if hit["symbol"] is None:
+                        continue
+                    point = line(left + hit.start())
+                    # Only the editor may bind a written symbol to a role.
+                    off = file_offset + left + hit.start()
+                    spans = spans_by_token[key]
+                    ids = tuple(name for a, b, name in spans if a <= off < b)
+                    group = rows[key].setdefault(
+                        (file, section, ids),
+                        {"file": file, "section_line": section, "first": point, "count": 0},
+                    )
+                    if spans:
+                        group["declared_ids"] = list(ids)
+                    group["last"] = point
+                    group["count"] += 1
+                    if not brief:
+                        matched = group.setdefault("lines", [])
+                        if not matched or matched[-1] != point:
+                            matched.append(point)
+        file_offset += len(doc) + 1
+    facts = {}
+    if english:
+        facts["english_displays"] = displays
+    if tokens:
+        facts["symbols"] = {
+            t: {"hits": sum(q["count"] for q in group.values()), "sections": list(group.values())}
+            for t, group in rows.items()
+        }
+    return facts
+
+
 def valid_id(value):
     return isinstance(value, str) and bool(LITERAL.fullmatch(value)) and len(value) <= 256
 
@@ -242,7 +490,19 @@ def unique_list(values):
 
 
 class Audit:
-    def __init__(self, inputs):
+    def __init__(self, inputs, statement_envs=()):
+        require(
+            len(statement_envs) <= 32
+            and len(set(statement_envs)) == len(statement_envs)
+            and all(
+                re.fullmatch(r"[a-zA-Z][a-zA-Z@.-]{0,63}", name)
+                and name not in DISPLAYS | {"proof", "document"}
+                for name in statement_envs
+            ),
+            "provide distinct literal statement environment names, without stars",
+        )
+        self.statement_envs = set(statement_envs)
+        self.duplicate_labels = set()
         self.inputs = inputs
         self.notes = []
         self.labels = {}
@@ -256,6 +516,7 @@ class Audit:
         self.nocites = []
         self.claims = {}
         self.terms = {}
+        self.role_scopes = collections.defaultdict(list)
         self.tex = {}
         self.locations = {}
         self.literal_labels = {}
@@ -278,11 +539,17 @@ class Audit:
             table[key] = value
 
     def parse_tex(self, sources, bibliographies):
+        self.sources = sources
         self.tex = {k: mask(v) for k, v in sources.items()}
         # Masked text locates commands. Only source slices can preserve every change.
         for k, v in self.tex.items():
             require(len(sources[k]) == len(v), "mask offsets changed")
-        envs = THEOREMS | {key for s in self.tex.values() for key in DECL.findall(s)}
+        envs = (
+            THEOREMS
+            | self.statement_envs
+            | {key for s in self.tex.values() for key in DECL.findall(s)}
+        )
+        unused = self.statement_envs.copy()
         for number, (file, txt) in enumerate(self.tex.items(), 1):
             import bisect
 
@@ -324,6 +591,8 @@ class Audit:
                             not key.startswith("@stmt:"), "@stmt: is reserved for synthetic anchors"
                         )
                         self.put(self.labels, key, loc, "duplicate_label", loc)
+                        if key in self.literal_labels:
+                            self.duplicate_labels.add(key)
                         self.literal_labels[key] = (file, m.start())
                         labs.append((m.start(), key))
                     elif cmd == "bibitem":
@@ -360,6 +629,7 @@ class Audit:
                 if name.rstrip("*") not in envs | DISPLAYS:
                     continue
                 if kind == "begin":
+                    unused.discard(name.rstrip("*"))
                     occurrences[name] += 1
                     stack.append((name, m.start(), occurrences[name]))
                     continue
@@ -402,6 +672,8 @@ class Audit:
                     cursor = b
             other.append(sources[file][cursor:])
             self.unmapped[file] = digest(encode(other))
+        for name in sorted(unused):
+            self.review("unused_statement_env", "options", name)
         for file, txt in bibliographies.items():
             for match in BIBENTRY.finditer(txt):
                 if match[1].lower() in ("preamble", "comment", "string"):
@@ -438,6 +710,58 @@ class Audit:
                     if re.search(pattern, line, re.IGNORECASE):
                         self.issue(level, key, f"{file}:{i}")
 
+    def bind_proofs(self, requested):
+        """Use explicit interior labels. Never infer ownership from proof order."""
+        if not requested:
+            return
+        import bisect
+
+        needed = collections.defaultdict(list)
+        for label in {v for labels in requested.values() for v in labels}:
+            if label in self.literal_labels and label not in self.duplicate_labels:
+                path, pos = self.literal_labels[label]
+                needed[path].append((pos, label))
+
+        bound = {}
+        for path, anchors in needed.items():
+            anchors.sort()
+            # An ordinary proof must close in this file. Do not choose between
+            # nested proofs, even if a label is unique in the entire manuscript.
+            depth = 0
+            for match in BOUNDARY.finditer(self.tex[path]):
+                kind, name = match.groups()
+                if name != "proof":
+                    continue
+                if kind == "begin":
+                    if not depth:
+                        start = match.start()
+                        nested = False
+                    else:
+                        nested = True
+                    depth += 1
+                    continue
+                if not depth:
+                    continue
+                depth -= 1
+                if depth or nested:
+                    continue
+                lo = bisect.bisect_left(anchors, (start,))
+                hi = bisect.bisect_left(anchors, (match.start(),))
+                if lo == hi:
+                    continue
+                stop = match.end()
+                fragment = digest(self.sources[path][start:stop].encode())
+                if re.search(r"\\(?:input|include)(?![a-zA-Z@])", self.tex[path][start:stop]):
+                    self.review("proof_external_content", self.labels[anchors[lo][1]])
+                for _, label in anchors[lo:hi]:
+                    bound[label] = {"file": path, "sha256": fragment}
+
+        for key, labels in requested.items():
+            self.claims[key]["proofs"] = {label: bound.get(label) for label in sorted(labels)}
+            for label in labels:
+                if label not in bound:
+                    self.error("unresolved_proof_anchor", "map:claims/" + key, label)
+
     def contract(self, obj):
         require(
             isinstance(obj, dict)
@@ -447,12 +771,23 @@ class Audit:
         )
         records = obj.get("claims", {})
         require(isinstance(records, dict) and len(records) <= 2000, "expected a claim dictionary")
+        requested = {}
         for key, r in records.items():
             require(
                 valid_id(key)
                 and isinstance(r, dict)
                 and set(r) >= {"label", "depends", "spec", "support", "evidence"}
-                and set(r) <= {"label", "depends", "spec", "support", "evidence", "lean", "cite"},
+                and set(r)
+                <= {
+                    "label",
+                    "depends",
+                    "spec",
+                    "support",
+                    "evidence",
+                    "lean",
+                    "cite",
+                    "proof_labels",
+                },
                 "bad claim fields",
             )
             loc = "map:claims/" + key
@@ -468,6 +803,10 @@ class Audit:
                 "invalid specification",
             )
             require(unique_list(r.get("cite", [])), "bad claim citations")
+            if "proof_labels" in r:
+                labels = r["proof_labels"]
+                require(unique_list(labels) and 1 <= len(labels) <= 32, "bad proof anchors")
+                requested[key] = labels
             label = r["label"]
             if label not in self.locations:
                 self.error("unlocated_claim", loc, label)
@@ -502,6 +841,7 @@ class Audit:
                 "fields": {k: digest(v.encode()) for k, v in r["spec"].items()},
                 "evidence_sha256": digest(encode([r["evidence"], lean, sorted(r.get("cite", []))])),
             }
+        self.bind_proofs(requested)
         self.graph()
         self.term_checks(obj.get("terms", []))
         rows = obj.get("agreements", [])
@@ -556,6 +896,33 @@ class Audit:
             after = r"(?![a-zA-Z@])" if re.search("[a-zA-Z@]$", token) else ""
             return re.compile(before + re.escape(token) + after)
 
+        prose, formula = math_views(self.tex.values())
+
+        def first_use(token, start, end):
+            ordinary = literal(token).search(prose, start, end)
+            stop = ordinary.start() if ordinary else end
+            exact = next(
+                (
+                    m
+                    for m in trace_pattern(token).finditer(formula, start, stop)
+                    if m["symbol"] is not None
+                ),
+                None,
+            )
+            return exact or ordinary
+
+        # No lexical matches that jump over a visible code sample, a new paragraph or file.
+        def phrase_view():
+            parts = []
+            for f, doc in self.tex.items():
+                chars = list(symbol_text(doc))
+                for m in HIDE.finditer(self.sources[f]):
+                    if not m[0].startswith("%"):
+                        chars[m.start()] = chr(0)
+                parts.append(re.sub(r"\n[ \t\r]*\n", lambda m: "\0" * len(m[0]), "".join(chars)))
+            return "\0".join(parts)
+
+        checked_text = None
         for i, r in enumerate(records):
             require(
                 isinstance(r, dict)
@@ -571,7 +938,18 @@ class Audit:
             key = token
             if not simple:
                 require(
-                    set(r) <= {"id", "token", "definition", "role", "unit", "from", "until", "retired"}
+                    set(r)
+                    <= {
+                        "id",
+                        "token",
+                        "definition",
+                        "role",
+                        "unit",
+                        "from",
+                        "until",
+                        "retired",
+                        "avoid_phrases",
+                    }
                     and valid_id(r.get("id"))
                     and nonempty(r.get("role"))
                     and nonempty(r.get("unit"))
@@ -579,6 +957,20 @@ class Audit:
                     and isinstance(r.get("retired", []), list)
                     and all(nonempty(v) and v != token for v in r.get("retired", [])),
                     "extended term needs an ID, role, unit and valid optional scope",
+                )
+                phrases = r.get("avoid_phrases", [])
+                require(
+                    isinstance(phrases, list)
+                    and len(phrases) <= 12
+                    and all(
+                        nonempty(x)
+                        and len(x) <= 240
+                        and token in x
+                        and x.strip() != token
+                        and len(x.split()) >= 2
+                        for x in phrases
+                    ),
+                    "expected short literal phrases containing the symbol",
                 )
                 key = "@term:" + r["id"]
                 if any(r[k] not in anchors for k in ("from", "until") if k in r):
@@ -589,20 +981,34 @@ class Audit:
                 if start >= end:
                     self.error("inverted_scope", loc, key)
                     continue
+                self.role_scopes[font_key(token)].append((start, end, r["id"]))
+                for ix, phrase in enumerate(phrases):
+                    # Match only an editor-supplied wording in this declared interval.
+                    pieces = phrase.split()
+                    regex = r"\s+".join(re.escape(piece) for piece in pieces)
+                    if phrase.lstrip()[0].isalpha():
+                        regex = r"(?<![a-zA-Z@\\])" + regex
+                    if phrase.rstrip()[-1].isalpha():
+                        regex += r"(?![a-zA-Z@])"
+                    if checked_text is None:
+                        checked_text = phrase_view()
+                    for hit in re.compile(regex).finditer(checked_text, start, end):
+                        self.review("check_term_wording", location(hit.start()), f"{key} phrase {ix}")
                 for old in r.get("retired", []):
-                    match = literal(old).search(text, start, end)
+                    match = first_use(old, start, end)
                     if match:
                         self.review("retired_notation", location(match.start()), key + " " + old)
             if key in self.terms:
                 self.error("duplicate_term", loc, key)
             self.terms[key] = digest(definition.encode() if simple else encode(r))
-            for first, last, other, role, unit in active[token]:
+            glyph = font_key(token)
+            for first, last, other, role, unit in active[glyph]:
                 if max(first, start) < min(end, last) and (role, unit) != (
                     r.get("role"),
                     r.get("unit"),
                 ):
                     self.review("overlapping_roles", loc, other + " " + key)
-            active[token].append((start, end, key, r.get("role"), r.get("unit")))
+            active[glyph].append((start, end, key, r.get("role"), r.get("unit")))
             if text.count(definition, start, end) != 1:
                 self.review("definition_not_unique_or_missing", loc, key)
                 continue
@@ -611,10 +1017,10 @@ class Audit:
             if not pattern.search(definition):
                 self.review("definition_token_boundary", loc, key)
                 continue
-            earlier = pattern.search(text, start, point)
+            earlier = first_use(token, start, point)
             if earlier:
                 self.review("possible_early_use", location(earlier.start()), key)
-            if not pattern.search(text, point + len(definition), end):
+            if not first_use(token, point + len(definition), end):
                 self.review("no_later_literal_use", loc, key)
 
     def graph(self):
@@ -651,6 +1057,8 @@ class Audit:
             "cited": sorted({k for k, _ in self.citations}),
             "referenced": sorted({k for k, _ in self.refs}),
         }
+        if self.statement_envs:
+            index["statement_envs"] = sorted(self.statement_envs)
         if self.pages:
             index["pages"] = self.pages
         out = {
@@ -666,6 +1074,8 @@ class Audit:
                 self.review("old_fingerprint_rebuild_baseline", "comparison")
             if diff["files"]:
                 self.review("inputs_changed", "comparison")
+            if diff.get("statement_envs_changed"):
+                self.review("statement_envs_changed", "comparison")
             if diff["order_changed"]:
                 self.review("reading_order_changed", "comparison")
             for f in diff["citation_use_files"]:
@@ -715,6 +1125,11 @@ def compare(before, index):
     # Older papercheck/v1 indexes did not retain auxiliary page numbers.
     old = {"pages": {}, "slice_mode": "masked-v1", "citation_uses": {}, **before["index"]}
     index = {"pages": {}, **index}
+    additions = {}
+    if "statement_envs" in old or "statement_envs" in index:
+        old.setdefault("statement_envs", [])
+        index.setdefault("statement_envs", [])
+        additions["statement_envs_changed"] = old["statement_envs"] != index["statement_envs"]
     require(
         old.keys() == index.keys() and all(type(old[k]) is type(index[k]) for k in index),
         "bad baseline shape",
@@ -727,9 +1142,20 @@ def compare(before, index):
     displays = different(blocks(old, "displays"), blocks(index, "displays"))
     a, b = old["claims"], index["claims"]
     changed = different(a, b)
+    if any("proofs" in row for table in (a, b) for row in table.values()):
+        additions["proofs"] = {
+            key: delta
+            for key in changed
+            if (
+                delta := different(
+                    a.get(key, {}).get("proofs", {}), b.get(key, {}).get("proofs", {})
+                )
+            )
+        }
     labels = set(statements) | set(displays)
     impacted = set(changed) | {k for tab in (a, b) for k, v in tab.items() if v["label"] in labels}
     return {
+        **additions,
         "baseline_index_sha256": before["index_sha256"],
         "files": different(old["files"], index["files"]),
         "slice_mode_changed": old["slice_mode"] != index["slice_mode"],
@@ -762,11 +1188,30 @@ def run(argv=None):
             required=flag == "tex",
             help="explicit relative file (repeat for each, in reading order)",
         )
+    parser.add_argument(
+        "--statement-env",
+        action="append",
+        default=[],
+        metavar="NAME",
+        help="additional literal theorem-like environment, without star (repeatable)",
+    )
     parser.add_argument("--map", help="optional paper-map/v1")
     parser.add_argument("--pdf", help="fingerprint only, PDF header/trailer sanity check")
     parser.add_argument("--baseline", help="saved papercheck/v1 report for comparison")
     parser.add_argument(
         "--brief", action="store_true", help="omit the full index; not a comparison baseline"
+    )
+    parser.add_argument(
+        "--english",
+        action="store_true",
+        help="review display periods followed by English continuations",
+    )
+    parser.add_argument(
+        "--trace-symbol",
+        metavar="TOKEN",
+        action="append",
+        default=[],
+        help="locate one spelling in explicit math by section (repeatable)",
     )
     a = parser.parse_args(argv)
     inputs = Inputs(a.root)
@@ -774,7 +1219,7 @@ def run(argv=None):
     def load(role):
         return {file: inputs.read(file, role) for file in getattr(a, role)}
 
-    audit = Audit(inputs)
+    audit = Audit(inputs, a.statement_env)
     tex = load("tex")
     require(any(s.strip() for s in tex.values()), "empty manuscript")
     audit.parse_tex(tex, load("bib"))
@@ -786,7 +1231,14 @@ def run(argv=None):
     baseline = inputs.read(a.baseline, "baseline") if a.baseline else None
     if a.baseline:
         require(isinstance(baseline, dict), "missing baseline object")
+    extra = (
+        close_reading(audit, tex, a.english, a.trace_symbol, a.brief)
+        if a.english or a.trace_symbol
+        else {}
+    )
     report = audit.report(baseline)
+    if extra:
+        report["reading"] = extra
     if a.brief:
         index = report.pop("index")
         report["counts"] = {k: len(v) for k, v in index.items() if isinstance(v, (dict, list))}

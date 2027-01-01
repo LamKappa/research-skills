@@ -52,7 +52,7 @@ The first prints the full standard. The second reports three claims and six labe
 
 ### Score one reading or compare two excerpts
 
-Use the [writing guide](skills/research-paper-writing/references/writing-standard.md) and [editable TeX template](skills/research-paper-writing/assets/manuscript.tex) for a new paper. To see how evidence, omissions and objections affect a score, recompute the [worked review](skills/research-paper-writing/examples/intervals-review.json) from the repository root.
+Use the [writing guide](skills/research-paper-writing/references/writing-standard.md) and [editable A4 TeX template](skills/research-paper-writing/assets/paper.tex) for a new paper. To see how evidence, omissions and objections affect a score, recompute the [worked review](skills/research-paper-writing/examples/intervals-review.json) from the repository root.
 
 ```sh
 python3 -IB skills/research-paper-writing/scripts/panel.py --single --standard \
@@ -107,3 +107,7 @@ The checks cover the [catalog](catalog.json), file digests, local links and offl
 ## License
 
 Choose [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) for original material. Cowork and its tests retain MIT. See [credits and changes](THIRD_PARTY.md).
+
+## Proof-centered manuscripts and local review
+
+The writing skill now includes a [15-item proof rubric](skills/research-paper-writing/assets/panel-math.json), [proof obligations](skills/research-paper-writing/references/mathematics.md), [English mathematical prose](skills/research-paper-writing/references/english.md), [numerical and experimental evidence](skills/research-paper-writing/references/experiments.md) and a [midpoint teaching note](skills/research-paper-writing/examples/midpoint.tex). Use `--math-standard` for proof manuscripts; `--standard` preserves the 27-item algorithm rubric. The read-only checker can trace literal symbols and statement-specific proofs and flag possible English display continuations. It cannot certify mathematical correctness.

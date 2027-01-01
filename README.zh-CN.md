@@ -88,7 +88,7 @@ python3 -B tools/skills.py install method-cards --project "$PROJECT" --apply PLA
 - **方法卡与研究档案**　可从空目录开始。[方法卡](skills/method-cards/references/save.md)使用普通 Markdown，[研究档案](skills/research-archive/references/records.md)使用独立 SQLite 文件。两者不自动寻找私人笔记。
 - **检索、审查与计算**　在线检索使用 GitHub 的公开接口。路线审查读取指定目录内的交接和相关 Markdown。计算工具执行显式选定的可信程序，见[分段与恢复](skills/reproducible-computation/references/runner.md)。
 - **Lean 计算证书批次**　新项目可[采用随包规范](skills/lean-certificate-batch/references/adoption.md)，已有项目沿用获准的规范目录或可信读取器。冻结批次按原绑定复验。
-- **研究论文写作**　内含[写作规范](skills/research-paper-writing/references/writing-standard.md)、[可编辑模板](skills/research-paper-writing/assets/manuscript.tex)、[评分细则](skills/research-paper-writing/references/rubric.md)、[单稿和多稿算分演练](skills/research-paper-writing/references/panel.md)及[只读检查](skills/research-paper-writing/references/checks.md)。只有[实际排版](skills/research-paper-writing/references/paper-style.md)需要 TeX。
+- **研究论文写作**　内含[写作规范](skills/research-paper-writing/references/writing-standard.md)、[可编辑 A4 模板](skills/research-paper-writing/assets/paper.tex)、[评分细则](skills/research-paper-writing/references/rubric.md)、[单稿和多稿算分演练](skills/research-paper-writing/references/panel.md)及[只读检查](skills/research-paper-writing/references/checks.md)。只有[实际排版](skills/research-paper-writing/references/paper-style.md)需要 TeX。
 - **Cowork**　可先在临时环境运行 `python3 -B skills/cowork/scripts/demo.py`。启用项目 Hooks、数据库和会话协作需要另按[新项目安装说明](skills/cowork/references/INSTALL.md)操作。演练不启动真实客户端。
 
 ## 测试与打包
@@ -106,3 +106,7 @@ python3 -B tools/skills.py build --out dist
 ## 许可
 
 自写部分可任选 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE)。Cowork 及配套测试保留 MIT。详见[来源与改动](THIRD_PARTY.md)。
+
+## 数学证明稿与局部检查
+
+新版提供[15 项数学证明量表](skills/research-paper-writing/assets/panel-math.json)、[数学证明](skills/research-paper-writing/references/mathematics.md)、[英文数学行文](skills/research-paper-writing/references/english.md)、[实验及数值证据](skills/research-paper-writing/references/experiments.md)和[中点短札](skills/research-paper-writing/examples/midpoint.tex)。保留算法稿 27 项评分与旧例，可用 `--math-standard` 选择数学量表。`papercheck.py` 可定位英文续句、字面符号、特定定理环境及声明关联证明的改动；不代替数学审核。

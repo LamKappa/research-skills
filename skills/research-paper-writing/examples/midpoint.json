@@ -1,0 +1,27 @@
+{
+  "schema": "paper-map/v1",
+  "claims": {
+    "error": {
+      "label": "thm:error",
+      "proof_labels": ["eq:enclosure"],
+      "spec": {
+        "domain": "bounded real-valued function on a nonempty set, all real constants",
+        "error": "supremum of pointwise absolute error, no attainment assumption",
+        "identity": "half the range width plus the distance to the midpoint"
+      },
+      "depends": [],
+      "support": "paper",
+      "evidence": "Closed interval containment and the two inequalities in eq:enclosure."
+    },
+    "best": {
+      "label": "cor:unique",
+      "depends": ["error"],
+      "spec": {
+        "minimizer": "unique real constant, the midpoint of infimum and supremum",
+        "minimum": "half the range width, including width zero"
+      },
+      "support": "paper",
+      "evidence": "The absolute value in thm:error vanishes only at the midpoint."
+    }
+  }
+}

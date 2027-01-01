@@ -25,3 +25,9 @@ Use only the needed rows. This sheet is for private editing. Mark unexamined evi
 **Reviewer response** — Comment ID, old location, smallest disputed inference, evidence for and against it, decision, patch, new location and remaining uncertainty.
 
 **Contributions** — Parent version, inherited statements, additions, withdrawals, actual contributors, AI use, review scope and disclosure limits.
+
+**Pure mathematics** — Space, object, quantifier order, existence versus uniqueness, required directions, equality convention, parameter dependence, boundary cases, and the substantive inference.
+
+**Numerical evidence** — Exact quantity, approximation and error direction, sampling unit and denominator, failures and censoring, comparison basis, scope of inference.
+
+**English close reading** — Read the display within its whole sentence; check subject, pronouns, scope, connective, correspondence and punctuation; limit edits to the requested region.

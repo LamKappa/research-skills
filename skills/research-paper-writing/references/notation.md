@@ -31,3 +31,9 @@ When combining estimates, align the units, intervals, domains and witnesses. Sho
 - Does “the remaining cost drops by at least $d$” mean $c_{\rm after}\le c_{\rm before}-d$? For a starting value of 10 and a drop of at least 3, test 6, 7 and 8. If an excessive drop might break feasibility, state feasibility separately.
 - Does “every component” include isolated vertices of the full graph? Try a graph with one edge and a third isolated vertex.
 - From the last occurrence of a quantity, can the reader recover its definition, unit, choice time and scope? Recheck the rendered formulas after a rename.
+
+## Recheck type, role and scope at distant uses
+
+Before renaming a symbol, read its defining object, instance, domain, unit, index and time of choice alongside its most distant use. A point, chosen representative, equivalence class and index are not interchangeable. For maps verify domains, images and composition direction. A linear equation Tu=v does not guarantee a preimage without v in the image of T. Check whether a result depends on a special choice within a prior proof, rather than just the proof's conclusion.
+
+If two roles enter one formula, retain the more established name and rename the smaller scope if no conflict is introduced. Original data keys must remain intact: explain a fixed column key in a caption rather than changing the underlying dataset. Choose descriptive modifiers instead of relying on barely distinguishable font or prime variations. Follow definitions through pseudocode, tables, appendices, figures and formal evidence. The [literal symbol trace](checks.md) can locate distant use and scope overlaps; it cannot resolve meaning. A rate multiplied by duration is an amount, and an analytic credit is not a second physical payment.

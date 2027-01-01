@@ -36,3 +36,9 @@ Try the change on a copy. Remove an intermediate name, combine repeated estimate
 When moving or combining statements, keep stable labels or an old-to-new map. Mark statements as retained, restated, split, combined, moved or withdrawn. Equal label counts can hide a missing hypothesis. Recheck old summaries that may still describe a weaker result as the strongest available one.
 
 Retain the simpler version only if the reader can still recover the argument under the same assumptions. If a premise fails, give the exact gap, a conditional statement or the supported special case while keeping the original question visible. Finish with an [independent reading of the opening](opening.md).
+
+## Choose a paper-sized argument
+
+For a short mathematical note, one carefully stated proposition, construction, estimate or counterexample can be enough. Give the original question and the result early, then explain where the new proof changes the reasoning. A survey can compare results under a common definition and illustrate the distinction; it need not fabricate a theorem, novelty claim or open problem. A composite paper should separate theoretical evidence, implementation and experimental observations, then state the genuine interfaces between them. Removing a numerical figure should not destroy the reader's ability to identify which theorems have proofs.
+
+At each proof interface retain the shared witness and all constraints downstream actually uses. Two individually attainable inequalities do not guarantee one shared witness attaining both. Follow dependencies to unnumbered uses, limits and diagrams. When integrating drafts distinguish exact reuse, paraphrase, split, merge, appendix move and withdrawal. Preserve anchors or give a mapping; unchanged label counts do not certify unchanged semantics. See [mathematical proof obligations](mathematics.md).

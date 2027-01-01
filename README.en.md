@@ -92,3 +92,7 @@ python3 -IB skills/lean-certificate-batch/scripts/run_example.py \
 The output records three separate facts. The receipt identifies the policy. The Lean proof derives the result from the checker. The audit reports which assumptions each theorem used. Review the [source of the theorem](skills/lean-certificate-batch/examples/packing/Task.lean) independently to see whether it answers the intended question.
 
 To use the policy in a new project, follow [project setup](skills/lean-certificate-batch/references/adoption.md). A writing-only request can cite an existing receipt without starting a new proof batch.
+
+## Proof-centered manuscripts and local review
+
+The writing skill now includes a [15-item proof rubric](skills/research-paper-writing/assets/panel-math.json), [proof obligations](skills/research-paper-writing/references/mathematics.md), [English mathematical prose](skills/research-paper-writing/references/english.md), [numerical and experimental evidence](skills/research-paper-writing/references/experiments.md) and a [midpoint teaching note](skills/research-paper-writing/examples/midpoint.tex). Use `--math-standard` for proof manuscripts; `--standard` preserves the 27-item algorithm rubric. The read-only checker can trace literal symbols and statement-specific proofs and flag possible English display continuations. It cannot certify mathematical correctness.

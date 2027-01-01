@@ -1,0 +1,46 @@
+{
+  "schema": "paper-map/v1",
+  "claims": {
+    "prefix": {
+      "label": "lem:prefix",
+      "depends": [],
+      "spec": {
+        "domain": "positive duration, half-open intervals, nondecreasing finish order",
+        "conclusion": "earlier compatible positions form precisely the initial p(i) positions"
+      },
+      "support": "paper",
+      "evidence": "Prefix lemma. A prior job cannot start at or after the current finish."
+    },
+    "choice": {
+      "label": "eq:choice",
+      "depends": ["prefix"],
+      "spec": {
+        "weights": "signed integers",
+        "base": "empty schedule allowed, F(0)=0",
+        "step": "two exhaustive cases, omit on a tie"
+      },
+      "support": "paper",
+      "cite": ["wayne"],
+      "evidence": "Wayne slides 7, 9–10, 17–18 concern positive weights. The proof below the display checks both directions for signed weights."
+    },
+    "schedule": {
+      "label": "thm:schedule",
+      "depends": ["choice", "prefix"],
+      "spec": {
+        "model": "one deterministic word RAM, fixed c before n, O(log(n+2)) bits per word",
+        "output": "value with original identifiers of one optimal schedule",
+        "time": "worst case O(1+n log(n+2))",
+        "space": "peak O(n+1) words including output"
+      },
+      "support": "paper",
+      "evidence": "Recovery invariant, strictly decreasing index, word size and sorting costs in the proof of thm:schedule."
+    }
+  },
+  "terms": [
+    {"token": "p(i)", "definition": "Let $p(i)$ be the largest $j<i$"},
+    {"token": "F(i)", "definition": "Let $F(i)$ be the maximum weight"}
+  ],
+  "agreements": [
+    {"labels": ["lem:prefix", "eq:choice"], "fragments": ["p(i)"]}
+  ]
+}

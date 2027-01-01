@@ -25,3 +25,9 @@ For each proposed change, name the reader's difficulty, the draft and passage th
 Resolve mathematical errors and missing citations before polishing navigation, terminology and layout. Trace the combined algorithm to a concrete output, one key lemma to the final bound, and one previously misunderstood sentence back to its assumptions. Restore real credits and disclosures removed for blind review.
 
 The merged draft has its own version and review boundary. Keep old scores attached to their original files. To rank the merged draft, run a new comparison with a stated common basis.
+
+## Review different genres fairly
+
+Choose the criteria before distribution. A proof-centered paper need not supply code, experiments, an earlier draft or a long appendix. Algorithm and empirical criteria apply to claims the manuscript actually makes. The [proof rubric](../assets/panel-math.json) and [algorithm rubric](../assets/panel.json) have different criteria; never rank their total scores against each other. When measuring exposition alone keep mathematical statements and layout fixed where possible. If both change, call the outcome an overall manuscript comparison.
+
+Keep actual statements separate from verification status: a missing new certificate restricts what can be claimed about formal coverage, not necessarily what a separately complete paper proof establishes. If the proof itself is absent, identify the missing argument. Old scores describe only the frozen original. Failure to supply a prior review does not prove that no prior review occurred.

@@ -1,4 +1,4 @@
 interface:
   display_name: "Research Paper Writing"
-  short_description: "Write and review mathematical and algorithmic papers"
+  short_description: "Write and review proofs, algorithms and mathematical manuscripts"
   default_prompt: "Use $research-paper-writing to revise this proof for clarity while preserving its assumptions, quantifiers and guarantees."

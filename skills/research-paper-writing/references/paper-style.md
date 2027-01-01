@@ -43,3 +43,7 @@ Open the actual pages. The first page should show the problem, theorem and proof
 | End matter | Evidence scope and actual contribution history | Cite the specific version and locator at each use. Include complete bibliography entries and stable links where available. Use only rights and review claims that apply to this copy |
 
 Produce a separate venue copy if its requirements differ. Inspect the final PDF at reading size, including bookmarks, text extraction, fonts, references and any attachments. Inspect the source for comments and identifying metadata before sharing it. The [production guide](production.md) separates source checks, rendering and final review.
+
+## A4 single-column default for a fresh paper
+
+The [generic template](../assets/paper.tex) provides an 11pt article, 25 mm margins, black body material, sectional theorem/equation numbering, a running title, and hyperref with restrained links. The [midpoint example](../examples/midpoint.tex) and [A4 interval scheduling](../examples/intervals-a4.tex) are teaching papers. A venue class or existing author template takes precedence. Keep standard mathematical notation rather than inventing novel typographic conventions. If pure black is required, use hidelinks. For a long paper enable the contents when helpful, locate actual proof endings, and check labels in the rendered PDF.

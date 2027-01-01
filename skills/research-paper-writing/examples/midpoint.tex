@@ -1,0 +1,95 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[headheight=14pt,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype,enumitem,booktabs,array,longtable}
+\usepackage{needspace,fancyhdr,xcolor}
+\usepackage[unicode]{hyperref}
+\hypersetup{colorlinks,allcolors=blue!45!black}
+% For an all-black edition use \hypersetup{hidelinks} instead.
+
+\pagestyle{fancy}
+\fancyhf{}
+\newcommand{\runningtitle}{The best constant approximation}
+\fancyhead[L]{\small\runningtitle}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{topsep=4pt,itemsep=2pt}
+\allowdisplaybreaks[2]
+\setcounter{tocdepth}{2}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{claim}[theorem]{Claim}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{The best constant approximation}
+\author{AI-written teaching example}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+How closely can a constant approximate a bounded real function on a
+nonempty set? The midpoint of its infimum and supremum is the unique
+best choice for uniform error. Moving the constant by any distance
+from this midpoint increases the error by exactly that distance,
+even when the function attains neither endpoint.
+\end{abstract}
+
+\section{The cost of moving the constant}
+
+Let $X$ be a nonempty set and let $f\colon X\to\mathbb R$ be bounded.
+Write $m=\inf f(X)$ and $M=\sup f(X)$. For a constant $c\in\mathbb R$,
+we measure the error by
+\[
+  E(c)=\sup_{x\in X}|f(x)-c|.
+\]
+It is tempting to inspect $f$ at a point of maximum error.
+Such a point need not exist. Instead, we ask which closed intervals
+centered at $c$ contain the entire range.
+
+\begin{theorem}\label{thm:error}
+For every $c\in\mathbb R$,
+\[
+ E(c)=\frac{M-m}{2}+\left|c-\frac{M+m}{2}\right|.
+\]
+\end{theorem}
+
+\begin{proof}
+For $r\ge 0$, the definition of the supremum gives
+\begin{equation}\label{eq:enclosure}
+ E(c)\le r
+ \quad\Longleftrightarrow\quad f(X)\subseteq[c-r,c+r]
+ \quad\Longleftrightarrow\quad c-r\le m\ \text{ and }\ M\le c+r.
+\end{equation}
+The last equivalence uses only that $m$ is the greatest lower bound
+and $M$ the least upper bound of the range. Thus $E(c)$ is the smallest admissible
+radius, $\max\{c-m,M-c\}$, which is nonnegative since $m\le M$.
+Set $a=(M+m)/2$ and $h=(M-m)/2$. The two terms in the maximum are
+$h+(c-a)$ and $h-(c-a)$, so their maximum is $h+|c-a|$.
+\end{proof}
+
+\begin{corollary}\label{cor:unique}
+The unique minimizer of $E$ is $(M+m)/2$, and the minimum is $(M-m)/2$.
+\end{corollary}
+\begin{proof}
+The absolute value in Theorem~\ref{thm:error} vanishes precisely
+at the midpoint.
+\end{proof}
+
+For example, take $f(x)=x$ on $(0,1)$. By Corollary~\ref{cor:unique},
+the best constant is $1/2$. At this constant the pointwise
+error $|x-1/2|$ is strictly less than $1/2$ for every $x\in(0,1)$,
+yet $E(1/2)=1/2$. The containment in~\eqref{eq:enclosure}
+captures this distinction.
+\end{document}

@@ -37,3 +37,11 @@ Compress notation for the title and abstract while preserving the model. A real-
 **Dependency.** At each use, record the original theorem or page, variable mapping, premises and required conclusion. Distinguish direct application, specialization, extension, combination, inspiration and background comparison. Prove any additional implication. A self-contained reproof still needs attribution.
 
 For instance, a per-query expectation may be inadequate for a simultaneous guarantee over adaptively chosen queries. Check how failures are combined and whether repetitions and validation fit in the resource bound.
+
+## Additional model checks
+
+For data structures and streams give initialization, updates, queries, output, passes and initial terms in an amortized bound; distinguish a single-operation worst case from a total bound. Parallel claims separate work and depth. In an algorithmic reduction, give the cost of all construction, oracle calls with actual instance sizes and decoding, retaining bit length and parameters. A hypothetical speedup must contradict the assumption for the whole reduction rather than a convenient isolated term.
+
+For graph algorithms verify simultaneous feasibility after a shared choice, original edge accounting, lift back from contractions, and postprocessing costs. For target sums distinguish decision, per-target counts, weights, and witnesses; a zero signed sum is not absence of witnesses. For min-plus convolution specify index ranges, sentinel, overflow, ties and retrieval of original witnesses. For capacity-constrained item selection distinguish capacity, value, number of items and encoding length; pseudopolynomial in a numeric parameter is not polynomial in its bit length. For online algorithms state the reveal timeline, admissible action, indistinguishable prefixes and adversarial/randomness model; a guarantee in expectation is not a pathwise cost guarantee.
+
+For random guarantees, fix the adversary or input, specify the probability space, and distinguish per-query events from simultaneous success over queries. The union bound needs no independence; amplification and conditioning may. State feasibility on every run where claimed. A comparison with an integer optimum, an LP bound, or a fixed heuristic is not interchangeable. Prefer an undivided inequality for zero-optimum instances.
